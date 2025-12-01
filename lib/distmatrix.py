@@ -1,32 +1,41 @@
 import numpy as np
+from scipy.spatial.distance import pdist, squareform
 
 def distmatrix(stalat, stalon):
+    """Compute distance matrix between stations using lat/lon coordinates.
+    
+    Uses scipy pdist for O(n^2/2) efficiency instead of nested Python loops.
+    """
     npts = len(stalat)
     if npts != len(stalon):
         print('WARNING: must be equal number of station latitudes and longitudes')
         return None, None, None, None
 
-    stalon = np.array(stalon).reshape(-1, 1)
-    stalat = np.array(stalat).reshape(-1, 1)
-    xy = np.hstack((stalon, stalat))
-
-    distmat = np.zeros((npts, npts))
-    for count1 in range(npts):
-        for count2 in range(count1 + 1):
-            x1, y1 = xy[count1]
-            x2, y2 = xy[count2]
-            lonscale = np.cos((y1 + y2) / 2 * np.pi / 180)
-            distmat[count1, count2] = np.sqrt((lonscale * (x1 - x2)) ** 2 + (y1 - y2) ** 2) * 111.11
-            distmat[count2, count1] = distmat[count1, count2]
-        distmat[count1, count1] = np.max(distmat[count1, :])
-
+    stalat = np.asarray(stalat).flatten()
+    stalon = np.asarray(stalon).flatten()
+    
+    # Create coordinate array for pdist
+    # Use approximate km conversion (lat scale ~111.11 km/deg, lon scaled by cos(lat))
+    mean_lat = np.mean(stalat)
+    lonscale = np.cos(np.radians(mean_lat))
+    
+    # Convert to approximate km coordinates for distance calculation
+    coords_km = np.column_stack([
+        stalon * lonscale * 111.11,
+        stalat * 111.11
+    ])
+    
+    # Use scipy pdist for efficient pairwise distances
+    pairwise_dists = pdist(coords_km, metric='euclidean')
+    distmat = squareform(pairwise_dists)
+    
+    # Set diagonal to max distance (as per original behavior)
     dmax = np.max(distmat)
-    for ii in range(npts):
-        distmat[ii, ii] = dmax
+    np.fill_diagonal(distmat, dmax)
 
     distmin = np.min(distmat, axis=1)
     sdmat = np.sort(distmat, axis=1)
-    distmin2 = sdmat[:, 1]
-    distmin3 = sdmat[:, 2]
+    distmin2 = sdmat[:, 1] if npts > 1 else np.zeros(npts)
+    distmin3 = sdmat[:, 2] if npts > 2 else np.zeros(npts)
 
     return distmat, distmin, distmin2, distmin3

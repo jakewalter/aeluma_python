@@ -148,7 +148,8 @@ def grid_Search(trilat, trilon, azmth, ttsig, testlat, testlon, Afit, iii):
 
     # get slope
     # nfit = number of points used in the linear fit
-    nfit = len(jfit[0]) if isinstance(jfit, tuple) else 0
+    # Guard: if jfit tuple is empty (no matching points), set nfit=0 and skip fit
+    nfit = len(jfit[0]) if (isinstance(jfit, tuple) and len(jfit) > 0 and len(jfit[0]) > 0) else 0
     r_value = 0.0
     vslowerr = 0.0
     if nfit >= 2:

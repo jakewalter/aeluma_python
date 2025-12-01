@@ -64,10 +64,11 @@ def maketriads(xx, yy, icull, minang, maxang, rmax, icase):
 					np.sqrt((triyy[0] - triyy[2]) ** 2 + (trixx[0] - trixx[2]) ** 2),
 					np.sqrt((triyy[1] - triyy[2]) ** 2 + (trixx[1] - trixx[2]) ** 2)
 				]
+				# Clamp arccos arguments to [-1, 1] to avoid domain errors from floating-point rounding
 				ang = [
-					np.degrees(np.arccos((rlen[1] ** 2 + rlen[2] ** 2 - rlen[0] ** 2) / (2 * rlen[1] * rlen[2]))),
-					np.degrees(np.arccos((rlen[0] ** 2 + rlen[2] ** 2 - rlen[1] ** 2) / (2 * rlen[0] * rlen[2]))),
-					np.degrees(np.arccos((rlen[0] ** 2 + rlen[1] ** 2 - rlen[2] ** 2) / (2 * rlen[0] * rlen[1])))
+					np.degrees(np.arccos(np.clip((rlen[1] ** 2 + rlen[2] ** 2 - rlen[0] ** 2) / (2 * rlen[1] * rlen[2]), -1.0, 1.0))),
+					np.degrees(np.arccos(np.clip((rlen[0] ** 2 + rlen[2] ** 2 - rlen[1] ** 2) / (2 * rlen[0] * rlen[2]), -1.0, 1.0))),
+					np.degrees(np.arccos(np.clip((rlen[0] ** 2 + rlen[1] ** 2 - rlen[2] ** 2) / (2 * rlen[0] * rlen[1]), -1.0, 1.0)))
 				]
 				if min(ang) < minang or max(ang) > maxang or max(rlen) > rmax:
 					indtri = np.delete(indtri, jj, axis=0)
@@ -80,10 +81,11 @@ def maketriads(xx, yy, icull, minang, maxang, rmax, icase):
 					geodesic((trilats[0], trilons[0]), (trilats[2], trilons[2])).km,
 					geodesic((trilats[1], trilons[1]), (trilats[2], trilons[2])).km
 				]
+				# Clamp arccos arguments to [-1, 1] to avoid domain errors from floating-point rounding
 				ang = [
-					np.degrees(np.arccos((arclen[1] ** 2 + arclen[2] ** 2 - arclen[0] ** 2) / (2 * arclen[1] * arclen[2]))),
-					np.degrees(np.arccos((arclen[0] ** 2 + arclen[2] ** 2 - arclen[1] ** 2) / (2 * arclen[0] * arclen[2]))),
-					np.degrees(np.arccos((arclen[0] ** 2 + arclen[1] ** 2 - arclen[2] ** 2) / (2 * arclen[0] * arclen[1])))
+					np.degrees(np.arccos(np.clip((arclen[1] ** 2 + arclen[2] ** 2 - arclen[0] ** 2) / (2 * arclen[1] * arclen[2]), -1.0, 1.0))),
+					np.degrees(np.arccos(np.clip((arclen[0] ** 2 + arclen[2] ** 2 - arclen[1] ** 2) / (2 * arclen[0] * arclen[2]), -1.0, 1.0))),
+					np.degrees(np.arccos(np.clip((arclen[0] ** 2 + arclen[1] ** 2 - arclen[2] ** 2) / (2 * arclen[0] * arclen[1]), -1.0, 1.0)))
 				]
 				if min(ang) < minang or max(ang) > maxang or max(arclen) > rmax:
 					indtri = np.delete(indtri, jj, axis=0)

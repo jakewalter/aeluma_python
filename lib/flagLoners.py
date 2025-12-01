@@ -1,9 +1,12 @@
 import numpy as np
+from scipy.spatial import cKDTree
 
 def flagLoners(trilat, trilon, ttsig, iii, nearkm, timecutspace, mincluster, celermin):
     """
     Flags spatially and temporally isolated detections ("loners") and points with less than
     the minimum cluster size.
+    
+    Uses scipy cKDTree for efficient O(n log n) neighbor queries instead of O(n^2) loops.
 
     Args:
         trilat (list or np.ndarray): Latitudes of remaining detections.
@@ -19,36 +22,54 @@ def flagLoners(trilat, trilon, ttsig, iii, nearkm, timecutspace, mincluster, cel
         np.ndarray: Indices of detections flagged as isolated.
     """
     minpts = 2  # Minimum number of nearby points that must agree
-    slats = trilat[iii]
-    slons = trilon[iii]
-    sigtimes = ttsig[iii]
+    iii = np.asarray(iii)
+    slats = np.asarray(trilat)[iii]
+    slons = np.asarray(trilon)[iii]
+    sigtimes = np.asarray(ttsig)[iii]
 
-    flag = np.ones(len(slats), dtype=int)  # Flag for isolated points
-    flag2 = np.ones(len(slats), dtype=int)  # Flag for groups < mincluster
     ndet = len(slats)
+    if ndet == 0:
+        return np.array([], dtype=int)
+    
+    flag = np.ones(ndet, dtype=int)   # Flag for isolated points
+    flag2 = np.ones(ndet, dtype=int)  # Flag for groups < mincluster
 
+    # Convert lat/lon to approximate km coordinates for KDTree
+    mean_lat = np.mean(slats) if ndet > 0 else 0.0
+    lonscale = np.cos(np.radians(mean_lat))
+    coords_km = np.column_stack([
+        slons * lonscale * 111.11,
+        slats * 111.11
+    ])
+    
+    # Build KDTree for efficient neighbor queries
+    tree = cKDTree(coords_km)
+    
     for jf in range(ndet):
-        # For each detection, find rough distance to all other detections
-        latdist = (slats[jf] - slats) * 111.11
-        londist = (slons[jf] - slons) * np.cos(np.radians(slats[jf])) * 111.11
-        rdist = np.sqrt(latdist**2 + londist**2)  # Distance in km
-
-        # Find nearby triad locations (do not count the same triad)
-        inear = np.where((rdist > 0) & (rdist <= nearkm))[0]
-        if len(inear) < minpts:
+        # Query neighbors within nearkm radius
+        neighbors_idx = tree.query_ball_point(coords_km[jf], r=nearkm)
+        # Exclude self
+        neighbors_idx = [i for i in neighbors_idx if i != jf]
+        
+        if len(neighbors_idx) < minpts:
             continue
-
+        
+        # Compute actual distances for tmax calculation
+        neighbor_coords = coords_km[neighbors_idx]
+        dists = np.sqrt(np.sum((neighbor_coords - coords_km[jf])**2, axis=1))
+        max_dist = np.max(dists) if len(dists) > 0 else 0.0
+        
         # Find tmax = max allowable time
-        tmax = max(rdist) / celermin
+        tmax = max_dist / celermin if celermin > 0 else np.inf
 
         # Find arrival time differences within this group
-        timediff = np.abs(sigtimes[jf] - sigtimes)
-        ind = np.where(timediff[inear] < timecutspace)[0]
+        timediff = np.abs(sigtimes[jf] - sigtimes[neighbors_idx])
+        ind = np.where(timediff < timecutspace)[0]
         if len(ind) >= minpts:
             flag[jf] = 0  # This point is not a loner
 
         # Check if there are enough detections within max allowable time
-        ind = np.where((timediff < tmax) & (rdist > 0))[0]
+        ind = np.where(timediff < tmax)[0]
         if len(ind) > mincluster:
             flag2[jf] = 0  # This point belongs to a large enough group
 
@@ -57,15 +78,3 @@ def flagLoners(trilat, trilon, ttsig, iii, nearkm, timecutspace, mincluster, cel
     iloner = iii[ind]
 
     return iloner
-
-# Example usage:
-# trilat = np.array([34.0, 35.0, 36.0])
-# trilon = np.array([-118.0, -117.0, -116.0])
-# ttsig = np.array([100.0, 200.0, 300.0])
-# iii = np.array([0, 1, 2])
-# nearkm = 50
-# timecutspace = 10
-# mincluster = 2
-# celermin = 0.3
-# iloner = flagLoners(trilat, trilon, ttsig, iii, nearkm, timecutspace, mincluster, celermin)
-# print("Loners:", iloner)

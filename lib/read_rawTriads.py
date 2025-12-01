@@ -380,7 +380,7 @@ def read_rawTriads(fid, xccut, fcut, Tconscut, vphmin, vphmax, Afit, hr1, hr2):
 
                  # Find family members related to jj2_idx (time and azimuth criteria)
                  time_diff = np.abs(ttsigtri[jj2_idx] - ttsigtri)
-                 az_diff = np.abs(Csetminmax(aztri[jj2_idx] - aztri))
+                 az_diff = np.abs(Csetminmax(aztri[jj2_idx] - aztri, -180, 180))
                  family_relative_indices = np.where(
                      (time_diff < tcut) & (az_diff < Afit / 2.0)
                  )[0]
