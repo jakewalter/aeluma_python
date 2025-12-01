@@ -1,0 +1,14 @@
+name: aeluma_env
+channels:
+  - conda-forge
+dependencies:
+  - python=3.12
+  - geopy=2.4.1
+  - numpy
+  - scipy
+  - obspy
+  - matplotlib
+  - pandas
+  - pip
+  - pip:
+    - pytest

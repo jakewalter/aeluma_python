@@ -1,0 +1,3 @@
+        ID  Year Jday   HH   MM   SS     Lat      Lon   EMinAx  EMajAx  ElAngl   Azfit   Vslow  nTri  nSta  minR(km)  Azmths gridFit
+1381115383  2013  280    3    9   43   -80.96   -30.38   3.715  50.924   -3.14   24.12  0.0003     2    24    355.32   291.1    0
+1381118582  2013  280    4    3    2   -83.54   -29.52  24.543  51.993  -77.91   12.08  0.0003     4    24    639.13   343.6    0

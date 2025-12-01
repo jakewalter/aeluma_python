@@ -1,0 +1,16 @@
+numpy
+scipy
+obspy
+pandas
+matplotlib
+cartopy
+pyproj
+# Optional helpful tools for developers/testers
+pytest
+geopy==2.4.1
+numpy>=1.24
+scipy>=1.10
+obspy>=1.4
+matplotlib>=3.7
+pandas>=2.0
+pytest>=7.0

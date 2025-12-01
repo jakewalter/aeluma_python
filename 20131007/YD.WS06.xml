@@ -1,0 +1,1796 @@
+<?xml version="1.0" encoding="ISO-8859-1"?>
+
+ <FDSNStationXML xmlns="http://www.fdsn.org/xml/station/1" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns:iris="http://www.fdsn.org/xml/station/1/iris" xsi:schemaLocation="http://www.fdsn.org/xml/station/1 http://www.fdsn.org/xml/station/fdsn-station-1.1.xsd" schemaVersion="1.1">
+  <Source>IRIS-DMC</Source>
+  <Sender>IRIS-DMC</Sender>
+  <Module>IRIS WEB SERVICE: fdsnws-station | version: 1.1.52</Module>
+  <ModuleURI></ModuleURI>
+  <Created>2025-07-26T11:27:00.3291</Created>
+  <Network code="YD" startDate="2012-01-01T00:00:00.0000" endDate="2017-12-31T23:59:59.9999" restrictedStatus="open">
+   <Description>Whillians Ice Stream Subglacial Access Research Drilling (WISSARD)</Description>
+   <Identifier type="DOI">10.7914/SN/YD_2012
+   </Identifier>
+   <TotalNumberStations>40</TotalNumberStations>
+   <SelectedNumberStations>1</SelectedNumberStations>
+   <Station code="WS06" startDate="2013-01-25T00:00:00.0000" endDate="2016-01-28T23:59:59.9999" restrictedStatus="open" iris:alternateNetworkCodes="_PASSCAL,.UNRESTRICTED">
+    <Latitude>-84.4739</Latitude>
+    <Longitude>-157.5456</Longitude>
+    <Elevation>115.0</Elevation>
+    <Site>
+     <Name>Ice Plain 6</Name>
+    </Site>
+    <CreationDate>2013-01-25T00:00:00.0000</CreationDate>
+    <TotalNumberChannels>21</TotalNumberChannels>
+    <SelectedNumberChannels>3</SelectedNumberChannels>
+    <Channel code="EHE" locationCode="" startDate="2013-01-25T07:10:00.0000" endDate="2014-01-04T01:39:00.0000" restrictedStatus="open">
+     <Latitude>-84.4739</Latitude>
+     <Longitude>-157.5456</Longitude>
+     <Elevation>115</Elevation>
+     <Depth>0</Depth>
+     <Azimuth>90</Azimuth>
+     <Dip>0</Dip>
+     <Type>GEOPHYSICAL</Type>
+     <SampleRate>1E02</SampleRate>
+     <ClockDrift>1E-04</ClockDrift>
+     <CalibrationUnits>
+      <Name>V</Name>
+      <Description>emf in volts</Description>
+     </CalibrationUnits>
+     <Sensor>
+      <Description>Mark Products L22/Reftek 130 Datalogger</Description>
+     </Sensor>
+     <Response>
+     <InstrumentSensitivity>
+       <Value>1.74992E9</Value>
+       <Frequency>5.0</Frequency>
+       <InputUnits>
+         <Name>m/s</Name>
+         <Description>velocity in meters per second</Description>
+       </InputUnits>
+       <OutputUnits>
+         <Name>count</Name>
+         <Description>digital counts</Description>
+       </OutputUnits>
+     </InstrumentSensitivity>
+      <Stage number="1">
+      <PolesZeros>
+        <InputUnits>
+          <Name>m/s</Name>
+          <Description>velocity in meters per second</Description>
+        </InputUnits>
+        <OutputUnits>
+          <Name>V</Name>
+          <Description>emf in volts</Description>
+        </OutputUnits>
+        <PzTransferFunctionType>LAPLACE (RADIANS/SECOND)</PzTransferFunctionType>
+        <NormalizationFactor>1.012719988822937</NormalizationFactor>
+        <NormalizationFrequency>5.0</NormalizationFrequency>
+        <Zero number="0">
+          <Real minusError="0.0" plusError="0.0">0.0</Real>
+          <Imaginary minusError="0.0" plusError="0.0">0.0</Imaginary>
+        </Zero>
+        <Zero number="1">
+          <Real minusError="0.0" plusError="0.0">0.0</Real>
+          <Imaginary minusError="0.0" plusError="0.0">0.0</Imaginary>
+        </Zero>
+        <Pole number="0">
+          <Real minusError="0.0" plusError="0.0">-8.88599967956543</Real>
+          <Imaginary minusError="0.0" plusError="0.0">8.88599967956543</Imaginary>
+        </Pole>
+        <Pole number="1">
+          <Real minusError="0.0" plusError="0.0">-8.88599967956543</Real>
+          <Imaginary minusError="0.0" plusError="0.0">-8.88599967956543</Imaginary>
+        </Pole>
+      </PolesZeros>
+      <StageGain>
+        <Value>86.8947</Value>
+        <Frequency>5.0</Frequency>
+      </StageGain>
+
+      </Stage>
+      <Stage number="2">
+      <StageGain>
+        <Value>32.0</Value>
+        <Frequency>5.0</Frequency>
+      </StageGain>
+
+      </Stage>
+      <Stage number="3">
+      <Coefficients>
+        <InputUnits>
+          <Name>V</Name>
+          <Description>emf in volts</Description>
+        </InputUnits>
+        <OutputUnits>
+          <Name>count</Name>
+          <Description>digital counts</Description>
+        </OutputUnits>
+        <CfTransferFunctionType>DIGITAL</CfTransferFunctionType>
+      </Coefficients>
+      <Decimation>
+        <InputSampleRate>102400.0</InputSampleRate>
+        <Factor>1</Factor>
+        <Offset>0</Offset>
+        <Delay>0.0</Delay>
+        <Correction>0.0</Correction>
+      </Decimation>
+      <StageGain>
+        <Value>629330.0</Value>
+        <Frequency>5.0</Frequency>
+      </StageGain>
+
+      </Stage>
+      <Stage number="4">
+      <Coefficients>
+        <InputUnits>
+          <Name>count</Name>
+          <Description>digital counts</Description>
+        </InputUnits>
+        <OutputUnits>
+          <Name>count</Name>
+          <Description>digital counts</Description>
+        </OutputUnits>
+        <CfTransferFunctionType>DIGITAL</CfTransferFunctionType>
+        <Numerator minusError="0.0" plusError="0.0">2.4414100334979594E-4</Numerator>
+        <Numerator minusError="0.0" plusError="0.0">9.765619761310518E-4</Numerator>
+        <Numerator minusError="0.0" plusError="0.0">0.0024414099752902985</Numerator>
+        <Numerator minusError="0.0" plusError="0.0">0.0048828101716935635</Numerator>
+        <Numerator minusError="0.0" plusError="0.0">0.00854492001235485</Numerator>
+        <Numerator minusError="0.0" plusError="0.0">0.013671900145709515</Numerator>
+        <Numerator minusError="0.0" plusError="0.0">0.020507799461483955</Numerator>
+        <Numerator minusError="0.0" plusError="0.0">0.02929689921438694</Numerator>
+        <Numerator minusError="0.0" plusError="0.0">0.03930659964680672</Numerator>
+        <Numerator minusError="0.0" plusError="0.0">0.049804698675870895</Numerator>
+        <Numerator minusError="0.0" plusError="0.0">0.0600586012005806</Numerator>
+        <Numerator minusError="0.0" plusError="0.0">0.06933590024709702</Numerator>
+        <Numerator minusError="0.0" plusError="0.0">0.076904296875</Numerator>
+        <Numerator minusError="0.0" plusError="0.0">0.08203119784593582</Numerator>
+        <Numerator minusError="0.0" plusError="0.0">0.08398439735174179</Numerator>
+        <Numerator minusError="0.0" plusError="0.0">0.08203119784593582</Numerator>
+        <Numerator minusError="0.0" plusError="0.0">0.076904296875</Numerator>
+        <Numerator minusError="0.0" plusError="0.0">0.06933590024709702</Numerator>
+        <Numerator minusError="0.0" plusError="0.0">0.0600586012005806</Numerator>
+        <Numerator minusError="0.0" plusError="0.0">0.049804698675870895</Numerator>
+        <Numerator minusError="0.0" plusError="0.0">0.03930659964680672</Numerator>
+        <Numerator minusError="0.0" plusError="0.0">0.02929689921438694</Numerator>
+        <Numerator minusError="0.0" plusError="0.0">0.020507799461483955</Numerator>
+        <Numerator minusError="0.0" plusError="0.0">0.013671900145709515</Numerator>
+        <Numerator minusError="0.0" plusError="0.0">0.00854492001235485</Numerator>
+        <Numerator minusError="0.0" plusError="0.0">0.0048828101716935635</Numerator>
+        <Numerator minusError="0.0" plusError="0.0">0.0024414099752902985</Numerator>
+        <Numerator minusError="0.0" plusError="0.0">9.765619761310518E-4</Numerator>
+        <Numerator minusError="0.0" plusError="0.0">2.4414100334979594E-4</Numerator>
+      </Coefficients>
+      <Decimation>
+        <InputSampleRate>102400.0</InputSampleRate>
+        <Factor>8</Factor>
+        <Offset>0</Offset>
+        <Delay>1.3672E-4</Delay>
+        <Correction>1.3672E-4</Correction>
+      </Decimation>
+      <StageGain>
+        <Value>1.0</Value>
+        <Frequency>5.0</Frequency>
+      </StageGain>
+
+      </Stage>
+      <Stage number="5">
+      <Coefficients>
+        <InputUnits>
+          <Name>count</Name>
+          <Description>digital counts</Description>
+        </InputUnits>
+        <OutputUnits>
+          <Name>count</Name>
+          <Description>digital counts</Description>
+        </OutputUnits>
+        <CfTransferFunctionType>DIGITAL</CfTransferFunctionType>
+        <Numerator minusError="0.0" plusError="0.0">2.4414100334979594E-4</Numerator>
+        <Numerator minusError="0.0" plusError="0.0">0.00292969006113708</Numerator>
+        <Numerator minusError="0.0" plusError="0.0">0.016113299876451492</Numerator>
+        <Numerator minusError="0.0" plusError="0.0">0.053710900247097015</Numerator>
+        <Numerator minusError="0.0" plusError="0.0">0.12084999680519104</Numerator>
+        <Numerator minusError="0.0" plusError="0.0">0.19335900247097015</Numerator>
+        <Numerator minusError="0.0" plusError="0.0">0.22558599710464478</Numerator>
+        <Numerator minusError="0.0" plusError="0.0">0.19335900247097015</Numerator>
+        <Numerator minusError="0.0" plusError="0.0">0.12084999680519104</Numerator>
+        <Numerator minusError="0.0" plusError="0.0">0.053710900247097015</Numerator>
+        <Numerator minusError="0.0" plusError="0.0">0.016113299876451492</Numerator>
+        <Numerator minusError="0.0" plusError="0.0">0.00292969006113708</Numerator>
+        <Numerator minusError="0.0" plusError="0.0">2.4414100334979594E-4</Numerator>
+      </Coefficients>
+      <Decimation>
+        <InputSampleRate>12800.0</InputSampleRate>
+        <Factor>2</Factor>
+        <Offset>0</Offset>
+        <Delay>4.6875E-4</Delay>
+        <Correction>4.6875E-4</Correction>
+      </Decimation>
+      <StageGain>
+        <Value>1.0</Value>
+        <Frequency>5.0</Frequency>
+      </StageGain>
+
+      </Stage>
+      <Stage number="6">
+      <Coefficients>
+        <InputUnits>
+          <Name>count</Name>
+          <Description>digital counts</Description>
+        </InputUnits>
+        <OutputUnits>
+          <Name>count</Name>
+          <Description>digital counts</Description>
+        </OutputUnits>
+        <CfTransferFunctionType>DIGITAL</CfTransferFunctionType>
+        <Numerator minusError="0.0" plusError="0.0">2.4414100334979594E-4</Numerator>
+        <Numerator minusError="0.0" plusError="0.0">0.00292969006113708</Numerator>
+        <Numerator minusError="0.0" plusError="0.0">0.016113299876451492</Numerator>
+        <Numerator minusError="0.0" plusError="0.0">0.053710900247097015</Numerator>
+        <Numerator minusError="0.0" plusError="0.0">0.12084999680519104</Numerator>
+        <Numerator minusError="0.0" plusError="0.0">0.19335900247097015</Numerator>
+        <Numerator minusError="0.0" plusError="0.0">0.22558599710464478</Numerator>
+        <Numerator minusError="0.0" plusError="0.0">0.19335900247097015</Numerator>
+        <Numerator minusError="0.0" plusError="0.0">0.12084999680519104</Numerator>
+        <Numerator minusError="0.0" plusError="0.0">0.053710900247097015</Numerator>
+        <Numerator minusError="0.0" plusError="0.0">0.016113299876451492</Numerator>
+        <Numerator minusError="0.0" plusError="0.0">0.00292969006113708</Numerator>
+        <Numerator minusError="0.0" plusError="0.0">2.4414100334979594E-4</Numerator>
+      </Coefficients>
+      <Decimation>
+        <InputSampleRate>6400.0</InputSampleRate>
+        <Factor>2</Factor>
+        <Offset>0</Offset>
+        <Delay>9.375E-4</Delay>
+        <Correction>9.375E-4</Correction>
+      </Decimation>
+      <StageGain>
+        <Value>1.0</Value>
+        <Frequency>5.0</Frequency>
+      </StageGain>
+
+      </Stage>
+      <Stage number="7">
+      <Coefficients>
+        <InputUnits>
+          <Name>count</Name>
+          <Description>digital counts</Description>
+        </InputUnits>
+        <OutputUnits>
+          <Name>count</Name>
+          <Description>digital counts</Description>
+        </OutputUnits>
+        <CfTransferFunctionType>DIGITAL</CfTransferFunctionType>
+        <Numerator minusError="0.0" plusError="0.0">2.4414100334979594E-4</Numerator>
+        <Numerator minusError="0.0" plusError="0.0">0.00292969006113708</Numerator>
+        <Numerator minusError="0.0" plusError="0.0">0.016113299876451492</Numerator>
+        <Numerator minusError="0.0" plusError="0.0">0.053710900247097015</Numerator>
+        <Numerator minusError="0.0" plusError="0.0">0.12084999680519104</Numerator>
+        <Numerator minusError="0.0" plusError="0.0">0.19335900247097015</Numerator>
+        <Numerator minusError="0.0" plusError="0.0">0.22558599710464478</Numerator>
+        <Numerator minusError="0.0" plusError="0.0">0.19335900247097015</Numerator>
+        <Numerator minusError="0.0" plusError="0.0">0.12084999680519104</Numerator>
+        <Numerator minusError="0.0" plusError="0.0">0.053710900247097015</Numerator>
+        <Numerator minusError="0.0" plusError="0.0">0.016113299876451492</Numerator>
+        <Numerator minusError="0.0" plusError="0.0">0.00292969006113708</Numerator>
+        <Numerator minusError="0.0" plusError="0.0">2.4414100334979594E-4</Numerator>
+      </Coefficients>
+      <Decimation>
+        <InputSampleRate>3200.0</InputSampleRate>
+        <Factor>2</Factor>
+        <Offset>0</Offset>
+        <Delay>0.001875</Delay>
+        <Correction>0.001875</Correction>
+      </Decimation>
+      <StageGain>
+        <Value>1.0</Value>
+        <Frequency>5.0</Frequency>
+      </StageGain>
+
+      </Stage>
+      <Stage number="8">
+      <Coefficients>
+        <InputUnits>
+          <Name>count</Name>
+          <Description>digital counts</Description>
+        </InputUnits>
+        <OutputUnits>
+          <Name>count</Name>
+          <Description>digital counts</Description>
+        </OutputUnits>
+        <CfTransferFunctionType>DIGITAL</CfTransferFunctionType>
+        <Numerator minusError="0.0" plusError="0.0">2.4414100334979594E-4</Numerator>
+        <Numerator minusError="0.0" plusError="0.0">0.00292969006113708</Numerator>
+        <Numerator minusError="0.0" plusError="0.0">0.016113299876451492</Numerator>
+        <Numerator minusError="0.0" plusError="0.0">0.053710900247097015</Numerator>
+        <Numerator minusError="0.0" plusError="0.0">0.12084999680519104</Numerator>
+        <Numerator minusError="0.0" plusError="0.0">0.19335900247097015</Numerator>
+        <Numerator minusError="0.0" plusError="0.0">0.22558599710464478</Numerator>
+        <Numerator minusError="0.0" plusError="0.0">0.19335900247097015</Numerator>
+        <Numerator minusError="0.0" plusError="0.0">0.12084999680519104</Numerator>
+        <Numerator minusError="0.0" plusError="0.0">0.053710900247097015</Numerator>
+        <Numerator minusError="0.0" plusError="0.0">0.016113299876451492</Numerator>
+        <Numerator minusError="0.0" plusError="0.0">0.00292969006113708</Numerator>
+        <Numerator minusError="0.0" plusError="0.0">2.4414100334979594E-4</Numerator>
+      </Coefficients>
+      <Decimation>
+        <InputSampleRate>1600.0</InputSampleRate>
+        <Factor>2</Factor>
+        <Offset>0</Offset>
+        <Delay>0.00375</Delay>
+        <Correction>0.00375</Correction>
+      </Decimation>
+      <StageGain>
+        <Value>1.0</Value>
+        <Frequency>5.0</Frequency>
+      </StageGain>
+
+      </Stage>
+      <Stage number="9">
+      <Coefficients>
+        <InputUnits>
+          <Name>count</Name>
+          <Description>digital counts</Description>
+        </InputUnits>
+        <OutputUnits>
+          <Name>count</Name>
+          <Description>digital counts</Description>
+        </OutputUnits>
+        <CfTransferFunctionType>DIGITAL</CfTransferFunctionType>
+        <Numerator minusError="0.0" plusError="0.0">2.4414100334979594E-4</Numerator>
+        <Numerator minusError="0.0" plusError="0.0">0.00292969006113708</Numerator>
+        <Numerator minusError="0.0" plusError="0.0">0.016113299876451492</Numerator>
+        <Numerator minusError="0.0" plusError="0.0">0.053710900247097015</Numerator>
+        <Numerator minusError="0.0" plusError="0.0">0.12084999680519104</Numerator>
+        <Numerator minusError="0.0" plusError="0.0">0.19335900247097015</Numerator>
+        <Numerator minusError="0.0" plusError="0.0">0.22558599710464478</Numerator>
+        <Numerator minusError="0.0" plusError="0.0">0.19335900247097015</Numerator>
+        <Numerator minusError="0.0" plusError="0.0">0.12084999680519104</Numerator>
+        <Numerator minusError="0.0" plusError="0.0">0.053710900247097015</Numerator>
+        <Numerator minusError="0.0" plusError="0.0">0.016113299876451492</Numerator>
+        <Numerator minusError="0.0" plusError="0.0">0.00292969006113708</Numerator>
+        <Numerator minusError="0.0" plusError="0.0">2.4414100334979594E-4</Numerator>
+      </Coefficients>
+      <Decimation>
+        <InputSampleRate>800.0</InputSampleRate>
+        <Factor>2</Factor>
+        <Offset>0</Offset>
+        <Delay>0.0075</Delay>
+        <Correction>0.0075</Correction>
+      </Decimation>
+      <StageGain>
+        <Value>1.0</Value>
+        <Frequency>5.0</Frequency>
+      </StageGain>
+
+      </Stage>
+      <Stage number="10">
+      <Coefficients>
+        <InputUnits>
+          <Name>count</Name>
+          <Description>digital counts</Description>
+        </InputUnits>
+        <OutputUnits>
+          <Name>count</Name>
+          <Description>digital counts</Description>
+        </OutputUnits>
+        <CfTransferFunctionType>DIGITAL</CfTransferFunctionType>
+        <Numerator minusError="0.0" plusError="0.0">-7.150320016080514E-7</Numerator>
+        <Numerator minusError="0.0" plusError="0.0">-5.601089924311964E-6</Numerator>
+        <Numerator minusError="0.0" plusError="0.0">-2.62178991761175E-6</Numerator>
+        <Numerator minusError="0.0" plusError="0.0">-4.3140298657817766E-5</Numerator>
+        <Numerator minusError="0.0" plusError="0.0">-4.647709829441737E-6</Numerator>
+        <Numerator minusError="0.0" plusError="0.0">1.4300600241767825E-6</Numerator>
+        <Numerator minusError="0.0" plusError="0.0">2.3476899514207616E-5</Numerator>
+        <Numerator minusError="0.0" plusError="0.0">1.4300600241767825E-6</Numerator>
+        <Numerator minusError="0.0" plusError="0.0">-5.27931988472119E-5</Numerator>
+        <Numerator minusError="0.0" plusError="0.0">-3.6669301334768534E-4</Numerator>
+        <Numerator minusError="0.0" plusError="0.0">3.7610699655488133E-4</Numerator>
+        <Numerator minusError="0.0" plusError="0.0">8.542250143364072E-4</Numerator>
+        <Numerator minusError="0.0" plusError="0.0">3.0508099371218123E-5</Numerator>
+        <Numerator minusError="0.0" plusError="0.0">-0.0012762099504470825</Numerator>
+        <Numerator minusError="0.0" plusError="0.0">-9.109509992413223E-4</Numerator>
+        <Numerator minusError="0.0" plusError="0.0">0.0012766900472342968</Numerator>
+        <Numerator minusError="0.0" plusError="0.0">0.002151649910956621</Numerator>
+        <Numerator minusError="0.0" plusError="0.0">-4.615540092345327E-4</Numerator>
+        <Numerator minusError="0.0" plusError="0.0">-0.003337650094181299</Numerator>
+        <Numerator minusError="0.0" plusError="0.0">-0.0014093300560489297</Numerator>
+        <Numerator minusError="0.0" plusError="0.0">0.0037707199808210135</Numerator>
+        <Numerator minusError="0.0" plusError="0.0">0.004194139968603849</Numerator>
+        <Numerator minusError="0.0" plusError="0.0">-0.0026428799610584974</Numerator>
+        <Numerator minusError="0.0" plusError="0.0">-0.007201210130006075</Numerator>
+        <Numerator minusError="0.0" plusError="0.0">-6.440060096792877E-4</Numerator>
+        <Numerator minusError="0.0" plusError="0.0">0.009184000082314014</Numerator>
+        <Numerator minusError="0.0" plusError="0.0">0.006084450054913759</Numerator>
+        <Numerator minusError="0.0" plusError="0.0">-0.008578239940106869</Numerator>
+        <Numerator minusError="0.0" plusError="0.0">-0.012740099802613258</Numerator>
+        <Numerator minusError="0.0" plusError="0.0">0.003982250113040209</Numerator>
+        <Numerator minusError="0.0" plusError="0.0">0.018626099452376366</Numerator>
+        <Numerator minusError="0.0" plusError="0.0">0.005205200053751469</Numerator>
+        <Numerator minusError="0.0" plusError="0.0">-0.02094070054590702</Numerator>
+        <Numerator minusError="0.0" plusError="0.0">-0.01816290058195591</Numerator>
+        <Numerator minusError="0.0" plusError="0.0">0.016666900366544724</Numerator>
+        <Numerator minusError="0.0" plusError="0.0">0.03224480152130127</Numerator>
+        <Numerator minusError="0.0" plusError="0.0">-0.0034658799413591623</Numerator>
+        <Numerator minusError="0.0" plusError="0.0">-0.042952798306941986</Numerator>
+        <Numerator minusError="0.0" plusError="0.0">-0.019326500594615936</Numerator>
+        <Numerator minusError="0.0" plusError="0.0">0.04430900141596794</Numerator>
+        <Numerator minusError="0.0" plusError="0.0">0.04979090020060539</Numerator>
+        <Numerator minusError="0.0" plusError="0.0">-0.029416399076581</Numerator>
+        <Numerator minusError="0.0" plusError="0.0">-0.08260779827833176</Numerator>
+        <Numerator minusError="0.0" plusError="0.0">-0.00934165995568037</Numerator>
+        <Numerator minusError="0.0" plusError="0.0">0.10755199939012527</Numerator>
+        <Numerator minusError="0.0" plusError="0.0">0.08166039735078812</Numerator>
+        <Numerator minusError="0.0" plusError="0.0">-0.10311000049114227</Numerator>
+        <Numerator minusError="0.0" plusError="0.0">-0.20420800149440765</Numerator>
+        <Numerator minusError="0.0" plusError="0.0">-3.122309863101691E-5</Numerator>
+        <Numerator minusError="0.0" plusError="0.0">0.39043301343917847</Numerator>
+        <Numerator minusError="0.0" plusError="0.0">0.5899580121040344</Numerator>
+        <Numerator minusError="0.0" plusError="0.0">0.39043301343917847</Numerator>
+        <Numerator minusError="0.0" plusError="0.0">-3.122309863101691E-5</Numerator>
+        <Numerator minusError="0.0" plusError="0.0">-0.20420800149440765</Numerator>
+        <Numerator minusError="0.0" plusError="0.0">-0.10311000049114227</Numerator>
+        <Numerator minusError="0.0" plusError="0.0">0.08166039735078812</Numerator>
+        <Numerator minusError="0.0" plusError="0.0">0.10755199939012527</Numerator>
+        <Numerator minusError="0.0" plusError="0.0">-0.00934165995568037</Numerator>
+        <Numerator minusError="0.0" plusError="0.0">-0.08260779827833176</Numerator>
+        <Numerator minusError="0.0" plusError="0.0">-0.029416399076581</Numerator>
+        <Numerator minusError="0.0" plusError="0.0">0.04979090020060539</Numerator>
+        <Numerator minusError="0.0" plusError="0.0">0.04430900141596794</Numerator>
+        <Numerator minusError="0.0" plusError="0.0">-0.019326500594615936</Numerator>
+        <Numerator minusError="0.0" plusError="0.0">-0.042952798306941986</Numerator>
+        <Numerator minusError="0.0" plusError="0.0">-0.0034658799413591623</Numerator>
+        <Numerator minusError="0.0" plusError="0.0">0.03224480152130127</Numerator>
+        <Numerator minusError="0.0" plusError="0.0">0.016666900366544724</Numerator>
+        <Numerator minusError="0.0" plusError="0.0">-0.01816290058195591</Numerator>
+        <Numerator minusError="0.0" plusError="0.0">-0.02094070054590702</Numerator>
+        <Numerator minusError="0.0" plusError="0.0">0.005205200053751469</Numerator>
+        <Numerator minusError="0.0" plusError="0.0">0.018626099452376366</Numerator>
+        <Numerator minusError="0.0" plusError="0.0">0.003982250113040209</Numerator>
+        <Numerator minusError="0.0" plusError="0.0">-0.012740099802613258</Numerator>
+        <Numerator minusError="0.0" plusError="0.0">-0.008578239940106869</Numerator>
+        <Numerator minusError="0.0" plusError="0.0">0.006084450054913759</Numerator>
+        <Numerator minusError="0.0" plusError="0.0">0.009184000082314014</Numerator>
+        <Numerator minusError="0.0" plusError="0.0">-6.440060096792877E-4</Numerator>
+        <Numerator minusError="0.0" plusError="0.0">-0.007201210130006075</Numerator>
+        <Numerator minusError="0.0" plusError="0.0">-0.0026428799610584974</Numerator>
+        <Numerator minusError="0.0" plusError="0.0">0.004194139968603849</Numerator>
+        <Numerator minusError="0.0" plusError="0.0">0.0037707199808210135</Numerator>
+        <Numerator minusError="0.0" plusError="0.0">-0.0014093300560489297</Numerator>
+        <Numerator minusError="0.0" plusError="0.0">-0.003337650094181299</Numerator>
+        <Numerator minusError="0.0" plusError="0.0">-4.615540092345327E-4</Numerator>
+        <Numerator minusError="0.0" plusError="0.0">0.002151649910956621</Numerator>
+        <Numerator minusError="0.0" plusError="0.0">0.0012766900472342968</Numerator>
+        <Numerator minusError="0.0" plusError="0.0">-9.109509992413223E-4</Numerator>
+        <Numerator minusError="0.0" plusError="0.0">-0.0012762099504470825</Numerator>
+        <Numerator minusError="0.0" plusError="0.0">3.0508099371218123E-5</Numerator>
+        <Numerator minusError="0.0" plusError="0.0">8.542250143364072E-4</Numerator>
+        <Numerator minusError="0.0" plusError="0.0">3.7610699655488133E-4</Numerator>
+        <Numerator minusError="0.0" plusError="0.0">-3.6669301334768534E-4</Numerator>
+        <Numerator minusError="0.0" plusError="0.0">-4.10309003200382E-4</Numerator>
+        <Numerator minusError="0.0" plusError="0.0">2.5264500436605886E-5</Numerator>
+        <Numerator minusError="0.0" plusError="0.0">2.6182099827565253E-4</Numerator>
+        <Numerator minusError="0.0" plusError="0.0">1.2060200242558494E-4</Numerator>
+        <Numerator minusError="0.0" plusError="0.0">-9.998540190281346E-5</Numerator>
+        <Numerator minusError="0.0" plusError="0.0">-1.6231200424954295E-4</Numerator>
+        <Numerator minusError="0.0" plusError="0.0">-9.795949881663546E-5</Numerator>
+        <Numerator minusError="0.0" plusError="0.0">-2.9435499527608044E-5</Numerator>
+        <Numerator minusError="0.0" plusError="0.0">-3.0984699606051436E-6</Numerator>
+      </Coefficients>
+      <Decimation>
+        <InputSampleRate>400.0</InputSampleRate>
+        <Factor>2</Factor>
+        <Offset>0</Offset>
+        <Delay>0.125</Delay>
+        <Correction>0.125</Correction>
+      </Decimation>
+      <StageGain>
+        <Value>1.0</Value>
+        <Frequency>5.0</Frequency>
+      </StageGain>
+
+      </Stage>
+      <Stage number="11">
+      <Coefficients>
+        <InputUnits>
+          <Name>count</Name>
+          <Description>digital counts</Description>
+        </InputUnits>
+        <OutputUnits>
+          <Name>count</Name>
+          <Description>digital counts</Description>
+        </OutputUnits>
+        <CfTransferFunctionType>DIGITAL</CfTransferFunctionType>
+        <Numerator minusError="0.0" plusError="0.0">-4.7041998186614364E-5</Numerator>
+        <Numerator minusError="0.0" plusError="0.0">-1.8616700253915042E-4</Numerator>
+        <Numerator minusError="0.0" plusError="0.0">-2.922629937529564E-4</Numerator>
+        <Numerator minusError="0.0" plusError="0.0">-1.4513099449686706E-4</Numerator>
+        <Numerator minusError="0.0" plusError="0.0">2.1219099289737642E-4</Numerator>
+        <Numerator minusError="0.0" plusError="0.0">3.1027899240143597E-4</Numerator>
+        <Numerator minusError="0.0" plusError="0.0">-1.2411100033205003E-4</Numerator>
+        <Numerator minusError="0.0" plusError="0.0">-5.234709824435413E-4</Numerator>
+        <Numerator minusError="0.0" plusError="0.0">-1.1410300066927448E-4</Numerator>
+        <Numerator minusError="0.0" plusError="0.0">6.926240166649222E-4</Numerator>
+        <Numerator minusError="0.0" plusError="0.0">5.344810197129846E-4</Numerator>
+        <Numerator minusError="0.0" plusError="0.0">-6.956270080991089E-4</Numerator>
+        <Numerator minusError="0.0" plusError="0.0">-0.0010999899823218584</Numerator>
+        <Numerator minusError="0.0" plusError="0.0">4.0636598714627326E-4</Numerator>
+        <Numerator minusError="0.0" plusError="0.0">0.0016985300462692976</Numerator>
+        <Numerator minusError="0.0" plusError="0.0">2.732459979597479E-4</Numerator>
+        <Numerator minusError="0.0" plusError="0.0">-0.0021399299148470163</Numerator>
+        <Numerator minusError="0.0" plusError="0.0">-0.0013652299530804157</Numerator>
+        <Numerator minusError="0.0" plusError="0.0">0.002180960029363632</Numerator>
+        <Numerator minusError="0.0" plusError="0.0">0.002778500085696578</Numerator>
+        <Numerator minusError="0.0" plusError="0.0">-0.0015684099635109305</Numerator>
+        <Numerator minusError="0.0" plusError="0.0">-0.004278849810361862</Numerator>
+        <Numerator minusError="0.0" plusError="0.0">1.0809700324898586E-4</Numerator>
+        <Numerator minusError="0.0" plusError="0.0">0.005494949873536825</Numerator>
+        <Numerator minusError="0.0" plusError="0.0">0.0022630400490015745</Numerator>
+        <Numerator minusError="0.0" plusError="0.0">-0.005950360093265772</Numerator>
+        <Numerator minusError="0.0" plusError="0.0">-0.00541087007150054</Numerator>
+        <Numerator minusError="0.0" plusError="0.0">0.005135629791766405</Numerator>
+        <Numerator minusError="0.0" plusError="0.0">0.008955069817602634</Numerator>
+        <Numerator minusError="0.0" plusError="0.0">-0.0026013399474322796</Numerator>
+        <Numerator minusError="0.0" plusError="0.0">-0.01226510014384985</Numerator>
+        <Numerator minusError="0.0" plusError="0.0">-0.0019397500436753035</Numerator>
+        <Numerator minusError="0.0" plusError="0.0">0.01447799988090992</Numerator>
+        <Numerator minusError="0.0" plusError="0.0">0.008519680239260197</Numerator>
+        <Numerator minusError="0.0" plusError="0.0">-0.014560099691152573</Numerator>
+        <Numerator minusError="0.0" plusError="0.0">-0.016865199431777</Numerator>
+        <Numerator minusError="0.0" plusError="0.0">0.01134019996970892</Numerator>
+        <Numerator minusError="0.0" plusError="0.0">0.02638380043208599</Numerator>
+        <Numerator minusError="0.0" plusError="0.0">-0.0034461000468581915</Numerator>
+        <Numerator minusError="0.0" plusError="0.0">-0.036223601549863815</Numerator>
+        <Numerator minusError="0.0" plusError="0.0">-0.011102999560534954</Numerator>
+        <Numerator minusError="0.0" plusError="0.0">0.04537789896130562</Numerator>
+        <Numerator minusError="0.0" plusError="0.0">0.036639999598264694</Numerator>
+        <Numerator minusError="0.0" plusError="0.0">-0.05282359942793846</Numerator>
+        <Numerator minusError="0.0" plusError="0.0">-0.08887209743261337</Numerator>
+        <Numerator minusError="0.0" plusError="0.0">0.05768800154328346</Numerator>
+        <Numerator minusError="0.0" plusError="0.0">0.3126339912414551</Numerator>
+        <Numerator minusError="0.0" plusError="0.0">0.4410719871520996</Numerator>
+        <Numerator minusError="0.0" plusError="0.0">0.3126339912414551</Numerator>
+        <Numerator minusError="0.0" plusError="0.0">0.05768800154328346</Numerator>
+        <Numerator minusError="0.0" plusError="0.0">-0.08887209743261337</Numerator>
+        <Numerator minusError="0.0" plusError="0.0">-0.05282359942793846</Numerator>
+        <Numerator minusError="0.0" plusError="0.0">0.036639999598264694</Numerator>
+        <Numerator minusError="0.0" plusError="0.0">0.04537789896130562</Numerator>
+        <Numerator minusError="0.0" plusError="0.0">-0.011102999560534954</Numerator>
+        <Numerator minusError="0.0" plusError="0.0">-0.036223601549863815</Numerator>
+        <Numerator minusError="0.0" plusError="0.0">-0.0034461000468581915</Numerator>
+        <Numerator minusError="0.0" plusError="0.0">0.02638380043208599</Numerator>
+        <Numerator minusError="0.0" plusError="0.0">0.01134019996970892</Numerator>
+        <Numerator minusError="0.0" plusError="0.0">-0.016865199431777</Numerator>
+        <Numerator minusError="0.0" plusError="0.0">-0.014560099691152573</Numerator>
+        <Numerator minusError="0.0" plusError="0.0">0.008519680239260197</Numerator>
+        <Numerator minusError="0.0" plusError="0.0">0.01447799988090992</Numerator>
+        <Numerator minusError="0.0" plusError="0.0">-0.0019397500436753035</Numerator>
+        <Numerator minusError="0.0" plusError="0.0">-0.01226510014384985</Numerator>
+        <Numerator minusError="0.0" plusError="0.0">-0.0026013399474322796</Numerator>
+        <Numerator minusError="0.0" plusError="0.0">0.008955069817602634</Numerator>
+        <Numerator minusError="0.0" plusError="0.0">0.005135629791766405</Numerator>
+        <Numerator minusError="0.0" plusError="0.0">-0.00541087007150054</Numerator>
+        <Numerator minusError="0.0" plusError="0.0">-0.005950360093265772</Numerator>
+        <Numerator minusError="0.0" plusError="0.0">0.0022630400490015745</Numerator>
+        <Numerator minusError="0.0" plusError="0.0">0.005494949873536825</Numerator>
+        <Numerator minusError="0.0" plusError="0.0">1.0809700324898586E-4</Numerator>
+        <Numerator minusError="0.0" plusError="0.0">-0.004278849810361862</Numerator>
+        <Numerator minusError="0.0" plusError="0.0">-0.0015684099635109305</Numerator>
+        <Numerator minusError="0.0" plusError="0.0">0.002778500085696578</Numerator>
+        <Numerator minusError="0.0" plusError="0.0">0.002180960029363632</Numerator>
+        <Numerator minusError="0.0" plusError="0.0">-0.0013652299530804157</Numerator>
+        <Numerator minusError="0.0" plusError="0.0">-0.0021399299148470163</Numerator>
+        <Numerator minusError="0.0" plusError="0.0">2.732459979597479E-4</Numerator>
+        <Numerator minusError="0.0" plusError="0.0">0.0016985300462692976</Numerator>
+        <Numerator minusError="0.0" plusError="0.0">4.0636598714627326E-4</Numerator>
+        <Numerator minusError="0.0" plusError="0.0">-0.0010999899823218584</Numerator>
+        <Numerator minusError="0.0" plusError="0.0">-6.956270080991089E-4</Numerator>
+        <Numerator minusError="0.0" plusError="0.0">5.344810197129846E-4</Numerator>
+        <Numerator minusError="0.0" plusError="0.0">6.926240166649222E-4</Numerator>
+        <Numerator minusError="0.0" plusError="0.0">-1.1410300066927448E-4</Numerator>
+        <Numerator minusError="0.0" plusError="0.0">-5.234709824435413E-4</Numerator>
+        <Numerator minusError="0.0" plusError="0.0">-1.2411100033205003E-4</Numerator>
+        <Numerator minusError="0.0" plusError="0.0">3.1027899240143597E-4</Numerator>
+        <Numerator minusError="0.0" plusError="0.0">2.1219099289737642E-4</Numerator>
+        <Numerator minusError="0.0" plusError="0.0">-1.4513099449686706E-4</Numerator>
+        <Numerator minusError="0.0" plusError="0.0">-2.922629937529564E-4</Numerator>
+        <Numerator minusError="0.0" plusError="0.0">-1.8616700253915042E-4</Numerator>
+        <Numerator minusError="0.0" plusError="0.0">-4.7041998186614364E-5</Numerator>
+      </Coefficients>
+      <Decimation>
+        <InputSampleRate>200.0</InputSampleRate>
+        <Factor>2</Factor>
+        <Offset>0</Offset>
+        <Delay>0.235</Delay>
+        <Correction>0.235</Correction>
+      </Decimation>
+      <StageGain>
+        <Value>1.0</Value>
+        <Frequency>5.0</Frequency>
+      </StageGain>
+
+      </Stage>
+     </Response>
+    </Channel>
+    <Channel code="EHN" locationCode="" startDate="2013-01-25T07:10:00.0000" endDate="2014-01-04T01:39:00.0000" restrictedStatus="open">
+     <Latitude>-84.4739</Latitude>
+     <Longitude>-157.5456</Longitude>
+     <Elevation>115</Elevation>
+     <Depth>0</Depth>
+     <Azimuth>0</Azimuth>
+     <Dip>0</Dip>
+     <Type>GEOPHYSICAL</Type>
+     <SampleRate>1E02</SampleRate>
+     <ClockDrift>1E-04</ClockDrift>
+     <CalibrationUnits>
+      <Name>V</Name>
+      <Description>emf in volts</Description>
+     </CalibrationUnits>
+     <Sensor>
+      <Description>Mark Products L22/Reftek 130 Datalogger</Description>
+     </Sensor>
+     <Response>
+     <InstrumentSensitivity>
+       <Value>1.74992E9</Value>
+       <Frequency>5.0</Frequency>
+       <InputUnits>
+         <Name>m/s</Name>
+         <Description>velocity in meters per second</Description>
+       </InputUnits>
+       <OutputUnits>
+         <Name>count</Name>
+         <Description>digital counts</Description>
+       </OutputUnits>
+     </InstrumentSensitivity>
+      <Stage number="1">
+      <PolesZeros>
+        <InputUnits>
+          <Name>m/s</Name>
+          <Description>velocity in meters per second</Description>
+        </InputUnits>
+        <OutputUnits>
+          <Name>V</Name>
+          <Description>emf in volts</Description>
+        </OutputUnits>
+        <PzTransferFunctionType>LAPLACE (RADIANS/SECOND)</PzTransferFunctionType>
+        <NormalizationFactor>1.012719988822937</NormalizationFactor>
+        <NormalizationFrequency>5.0</NormalizationFrequency>
+        <Zero number="0">
+          <Real minusError="0.0" plusError="0.0">0.0</Real>
+          <Imaginary minusError="0.0" plusError="0.0">0.0</Imaginary>
+        </Zero>
+        <Zero number="1">
+          <Real minusError="0.0" plusError="0.0">0.0</Real>
+          <Imaginary minusError="0.0" plusError="0.0">0.0</Imaginary>
+        </Zero>
+        <Pole number="0">
+          <Real minusError="0.0" plusError="0.0">-8.88599967956543</Real>
+          <Imaginary minusError="0.0" plusError="0.0">8.88599967956543</Imaginary>
+        </Pole>
+        <Pole number="1">
+          <Real minusError="0.0" plusError="0.0">-8.88599967956543</Real>
+          <Imaginary minusError="0.0" plusError="0.0">-8.88599967956543</Imaginary>
+        </Pole>
+      </PolesZeros>
+      <StageGain>
+        <Value>86.8947</Value>
+        <Frequency>5.0</Frequency>
+      </StageGain>
+
+      </Stage>
+      <Stage number="2">
+      <StageGain>
+        <Value>32.0</Value>
+        <Frequency>5.0</Frequency>
+      </StageGain>
+
+      </Stage>
+      <Stage number="3">
+      <Coefficients>
+        <InputUnits>
+          <Name>V</Name>
+          <Description>emf in volts</Description>
+        </InputUnits>
+        <OutputUnits>
+          <Name>count</Name>
+          <Description>digital counts</Description>
+        </OutputUnits>
+        <CfTransferFunctionType>DIGITAL</CfTransferFunctionType>
+      </Coefficients>
+      <Decimation>
+        <InputSampleRate>102400.0</InputSampleRate>
+        <Factor>1</Factor>
+        <Offset>0</Offset>
+        <Delay>0.0</Delay>
+        <Correction>0.0</Correction>
+      </Decimation>
+      <StageGain>
+        <Value>629330.0</Value>
+        <Frequency>5.0</Frequency>
+      </StageGain>
+
+      </Stage>
+      <Stage number="4">
+      <Coefficients>
+        <InputUnits>
+          <Name>count</Name>
+          <Description>digital counts</Description>
+        </InputUnits>
+        <OutputUnits>
+          <Name>count</Name>
+          <Description>digital counts</Description>
+        </OutputUnits>
+        <CfTransferFunctionType>DIGITAL</CfTransferFunctionType>
+        <Numerator minusError="0.0" plusError="0.0">2.4414100334979594E-4</Numerator>
+        <Numerator minusError="0.0" plusError="0.0">9.765619761310518E-4</Numerator>
+        <Numerator minusError="0.0" plusError="0.0">0.0024414099752902985</Numerator>
+        <Numerator minusError="0.0" plusError="0.0">0.0048828101716935635</Numerator>
+        <Numerator minusError="0.0" plusError="0.0">0.00854492001235485</Numerator>
+        <Numerator minusError="0.0" plusError="0.0">0.013671900145709515</Numerator>
+        <Numerator minusError="0.0" plusError="0.0">0.020507799461483955</Numerator>
+        <Numerator minusError="0.0" plusError="0.0">0.02929689921438694</Numerator>
+        <Numerator minusError="0.0" plusError="0.0">0.03930659964680672</Numerator>
+        <Numerator minusError="0.0" plusError="0.0">0.049804698675870895</Numerator>
+        <Numerator minusError="0.0" plusError="0.0">0.0600586012005806</Numerator>
+        <Numerator minusError="0.0" plusError="0.0">0.06933590024709702</Numerator>
+        <Numerator minusError="0.0" plusError="0.0">0.076904296875</Numerator>
+        <Numerator minusError="0.0" plusError="0.0">0.08203119784593582</Numerator>
+        <Numerator minusError="0.0" plusError="0.0">0.08398439735174179</Numerator>
+        <Numerator minusError="0.0" plusError="0.0">0.08203119784593582</Numerator>
+        <Numerator minusError="0.0" plusError="0.0">0.076904296875</Numerator>
+        <Numerator minusError="0.0" plusError="0.0">0.06933590024709702</Numerator>
+        <Numerator minusError="0.0" plusError="0.0">0.0600586012005806</Numerator>
+        <Numerator minusError="0.0" plusError="0.0">0.049804698675870895</Numerator>
+        <Numerator minusError="0.0" plusError="0.0">0.03930659964680672</Numerator>
+        <Numerator minusError="0.0" plusError="0.0">0.02929689921438694</Numerator>
+        <Numerator minusError="0.0" plusError="0.0">0.020507799461483955</Numerator>
+        <Numerator minusError="0.0" plusError="0.0">0.013671900145709515</Numerator>
+        <Numerator minusError="0.0" plusError="0.0">0.00854492001235485</Numerator>
+        <Numerator minusError="0.0" plusError="0.0">0.0048828101716935635</Numerator>
+        <Numerator minusError="0.0" plusError="0.0">0.0024414099752902985</Numerator>
+        <Numerator minusError="0.0" plusError="0.0">9.765619761310518E-4</Numerator>
+        <Numerator minusError="0.0" plusError="0.0">2.4414100334979594E-4</Numerator>
+      </Coefficients>
+      <Decimation>
+        <InputSampleRate>102400.0</InputSampleRate>
+        <Factor>8</Factor>
+        <Offset>0</Offset>
+        <Delay>1.3672E-4</Delay>
+        <Correction>1.3672E-4</Correction>
+      </Decimation>
+      <StageGain>
+        <Value>1.0</Value>
+        <Frequency>5.0</Frequency>
+      </StageGain>
+
+      </Stage>
+      <Stage number="5">
+      <Coefficients>
+        <InputUnits>
+          <Name>count</Name>
+          <Description>digital counts</Description>
+        </InputUnits>
+        <OutputUnits>
+          <Name>count</Name>
+          <Description>digital counts</Description>
+        </OutputUnits>
+        <CfTransferFunctionType>DIGITAL</CfTransferFunctionType>
+        <Numerator minusError="0.0" plusError="0.0">2.4414100334979594E-4</Numerator>
+        <Numerator minusError="0.0" plusError="0.0">0.00292969006113708</Numerator>
+        <Numerator minusError="0.0" plusError="0.0">0.016113299876451492</Numerator>
+        <Numerator minusError="0.0" plusError="0.0">0.053710900247097015</Numerator>
+        <Numerator minusError="0.0" plusError="0.0">0.12084999680519104</Numerator>
+        <Numerator minusError="0.0" plusError="0.0">0.19335900247097015</Numerator>
+        <Numerator minusError="0.0" plusError="0.0">0.22558599710464478</Numerator>
+        <Numerator minusError="0.0" plusError="0.0">0.19335900247097015</Numerator>
+        <Numerator minusError="0.0" plusError="0.0">0.12084999680519104</Numerator>
+        <Numerator minusError="0.0" plusError="0.0">0.053710900247097015</Numerator>
+        <Numerator minusError="0.0" plusError="0.0">0.016113299876451492</Numerator>
+        <Numerator minusError="0.0" plusError="0.0">0.00292969006113708</Numerator>
+        <Numerator minusError="0.0" plusError="0.0">2.4414100334979594E-4</Numerator>
+      </Coefficients>
+      <Decimation>
+        <InputSampleRate>12800.0</InputSampleRate>
+        <Factor>2</Factor>
+        <Offset>0</Offset>
+        <Delay>4.6875E-4</Delay>
+        <Correction>4.6875E-4</Correction>
+      </Decimation>
+      <StageGain>
+        <Value>1.0</Value>
+        <Frequency>5.0</Frequency>
+      </StageGain>
+
+      </Stage>
+      <Stage number="6">
+      <Coefficients>
+        <InputUnits>
+          <Name>count</Name>
+          <Description>digital counts</Description>
+        </InputUnits>
+        <OutputUnits>
+          <Name>count</Name>
+          <Description>digital counts</Description>
+        </OutputUnits>
+        <CfTransferFunctionType>DIGITAL</CfTransferFunctionType>
+        <Numerator minusError="0.0" plusError="0.0">2.4414100334979594E-4</Numerator>
+        <Numerator minusError="0.0" plusError="0.0">0.00292969006113708</Numerator>
+        <Numerator minusError="0.0" plusError="0.0">0.016113299876451492</Numerator>
+        <Numerator minusError="0.0" plusError="0.0">0.053710900247097015</Numerator>
+        <Numerator minusError="0.0" plusError="0.0">0.12084999680519104</Numerator>
+        <Numerator minusError="0.0" plusError="0.0">0.19335900247097015</Numerator>
+        <Numerator minusError="0.0" plusError="0.0">0.22558599710464478</Numerator>
+        <Numerator minusError="0.0" plusError="0.0">0.19335900247097015</Numerator>
+        <Numerator minusError="0.0" plusError="0.0">0.12084999680519104</Numerator>
+        <Numerator minusError="0.0" plusError="0.0">0.053710900247097015</Numerator>
+        <Numerator minusError="0.0" plusError="0.0">0.016113299876451492</Numerator>
+        <Numerator minusError="0.0" plusError="0.0">0.00292969006113708</Numerator>
+        <Numerator minusError="0.0" plusError="0.0">2.4414100334979594E-4</Numerator>
+      </Coefficients>
+      <Decimation>
+        <InputSampleRate>6400.0</InputSampleRate>
+        <Factor>2</Factor>
+        <Offset>0</Offset>
+        <Delay>9.375E-4</Delay>
+        <Correction>9.375E-4</Correction>
+      </Decimation>
+      <StageGain>
+        <Value>1.0</Value>
+        <Frequency>5.0</Frequency>
+      </StageGain>
+
+      </Stage>
+      <Stage number="7">
+      <Coefficients>
+        <InputUnits>
+          <Name>count</Name>
+          <Description>digital counts</Description>
+        </InputUnits>
+        <OutputUnits>
+          <Name>count</Name>
+          <Description>digital counts</Description>
+        </OutputUnits>
+        <CfTransferFunctionType>DIGITAL</CfTransferFunctionType>
+        <Numerator minusError="0.0" plusError="0.0">2.4414100334979594E-4</Numerator>
+        <Numerator minusError="0.0" plusError="0.0">0.00292969006113708</Numerator>
+        <Numerator minusError="0.0" plusError="0.0">0.016113299876451492</Numerator>
+        <Numerator minusError="0.0" plusError="0.0">0.053710900247097015</Numerator>
+        <Numerator minusError="0.0" plusError="0.0">0.12084999680519104</Numerator>
+        <Numerator minusError="0.0" plusError="0.0">0.19335900247097015</Numerator>
+        <Numerator minusError="0.0" plusError="0.0">0.22558599710464478</Numerator>
+        <Numerator minusError="0.0" plusError="0.0">0.19335900247097015</Numerator>
+        <Numerator minusError="0.0" plusError="0.0">0.12084999680519104</Numerator>
+        <Numerator minusError="0.0" plusError="0.0">0.053710900247097015</Numerator>
+        <Numerator minusError="0.0" plusError="0.0">0.016113299876451492</Numerator>
+        <Numerator minusError="0.0" plusError="0.0">0.00292969006113708</Numerator>
+        <Numerator minusError="0.0" plusError="0.0">2.4414100334979594E-4</Numerator>
+      </Coefficients>
+      <Decimation>
+        <InputSampleRate>3200.0</InputSampleRate>
+        <Factor>2</Factor>
+        <Offset>0</Offset>
+        <Delay>0.001875</Delay>
+        <Correction>0.001875</Correction>
+      </Decimation>
+      <StageGain>
+        <Value>1.0</Value>
+        <Frequency>5.0</Frequency>
+      </StageGain>
+
+      </Stage>
+      <Stage number="8">
+      <Coefficients>
+        <InputUnits>
+          <Name>count</Name>
+          <Description>digital counts</Description>
+        </InputUnits>
+        <OutputUnits>
+          <Name>count</Name>
+          <Description>digital counts</Description>
+        </OutputUnits>
+        <CfTransferFunctionType>DIGITAL</CfTransferFunctionType>
+        <Numerator minusError="0.0" plusError="0.0">2.4414100334979594E-4</Numerator>
+        <Numerator minusError="0.0" plusError="0.0">0.00292969006113708</Numerator>
+        <Numerator minusError="0.0" plusError="0.0">0.016113299876451492</Numerator>
+        <Numerator minusError="0.0" plusError="0.0">0.053710900247097015</Numerator>
+        <Numerator minusError="0.0" plusError="0.0">0.12084999680519104</Numerator>
+        <Numerator minusError="0.0" plusError="0.0">0.19335900247097015</Numerator>
+        <Numerator minusError="0.0" plusError="0.0">0.22558599710464478</Numerator>
+        <Numerator minusError="0.0" plusError="0.0">0.19335900247097015</Numerator>
+        <Numerator minusError="0.0" plusError="0.0">0.12084999680519104</Numerator>
+        <Numerator minusError="0.0" plusError="0.0">0.053710900247097015</Numerator>
+        <Numerator minusError="0.0" plusError="0.0">0.016113299876451492</Numerator>
+        <Numerator minusError="0.0" plusError="0.0">0.00292969006113708</Numerator>
+        <Numerator minusError="0.0" plusError="0.0">2.4414100334979594E-4</Numerator>
+      </Coefficients>
+      <Decimation>
+        <InputSampleRate>1600.0</InputSampleRate>
+        <Factor>2</Factor>
+        <Offset>0</Offset>
+        <Delay>0.00375</Delay>
+        <Correction>0.00375</Correction>
+      </Decimation>
+      <StageGain>
+        <Value>1.0</Value>
+        <Frequency>5.0</Frequency>
+      </StageGain>
+
+      </Stage>
+      <Stage number="9">
+      <Coefficients>
+        <InputUnits>
+          <Name>count</Name>
+          <Description>digital counts</Description>
+        </InputUnits>
+        <OutputUnits>
+          <Name>count</Name>
+          <Description>digital counts</Description>
+        </OutputUnits>
+        <CfTransferFunctionType>DIGITAL</CfTransferFunctionType>
+        <Numerator minusError="0.0" plusError="0.0">2.4414100334979594E-4</Numerator>
+        <Numerator minusError="0.0" plusError="0.0">0.00292969006113708</Numerator>
+        <Numerator minusError="0.0" plusError="0.0">0.016113299876451492</Numerator>
+        <Numerator minusError="0.0" plusError="0.0">0.053710900247097015</Numerator>
+        <Numerator minusError="0.0" plusError="0.0">0.12084999680519104</Numerator>
+        <Numerator minusError="0.0" plusError="0.0">0.19335900247097015</Numerator>
+        <Numerator minusError="0.0" plusError="0.0">0.22558599710464478</Numerator>
+        <Numerator minusError="0.0" plusError="0.0">0.19335900247097015</Numerator>
+        <Numerator minusError="0.0" plusError="0.0">0.12084999680519104</Numerator>
+        <Numerator minusError="0.0" plusError="0.0">0.053710900247097015</Numerator>
+        <Numerator minusError="0.0" plusError="0.0">0.016113299876451492</Numerator>
+        <Numerator minusError="0.0" plusError="0.0">0.00292969006113708</Numerator>
+        <Numerator minusError="0.0" plusError="0.0">2.4414100334979594E-4</Numerator>
+      </Coefficients>
+      <Decimation>
+        <InputSampleRate>800.0</InputSampleRate>
+        <Factor>2</Factor>
+        <Offset>0</Offset>
+        <Delay>0.0075</Delay>
+        <Correction>0.0075</Correction>
+      </Decimation>
+      <StageGain>
+        <Value>1.0</Value>
+        <Frequency>5.0</Frequency>
+      </StageGain>
+
+      </Stage>
+      <Stage number="10">
+      <Coefficients>
+        <InputUnits>
+          <Name>count</Name>
+          <Description>digital counts</Description>
+        </InputUnits>
+        <OutputUnits>
+          <Name>count</Name>
+          <Description>digital counts</Description>
+        </OutputUnits>
+        <CfTransferFunctionType>DIGITAL</CfTransferFunctionType>
+        <Numerator minusError="0.0" plusError="0.0">-7.150320016080514E-7</Numerator>
+        <Numerator minusError="0.0" plusError="0.0">-5.601089924311964E-6</Numerator>
+        <Numerator minusError="0.0" plusError="0.0">-2.62178991761175E-6</Numerator>
+        <Numerator minusError="0.0" plusError="0.0">-4.3140298657817766E-5</Numerator>
+        <Numerator minusError="0.0" plusError="0.0">-4.647709829441737E-6</Numerator>
+        <Numerator minusError="0.0" plusError="0.0">1.4300600241767825E-6</Numerator>
+        <Numerator minusError="0.0" plusError="0.0">2.3476899514207616E-5</Numerator>
+        <Numerator minusError="0.0" plusError="0.0">1.4300600241767825E-6</Numerator>
+        <Numerator minusError="0.0" plusError="0.0">-5.27931988472119E-5</Numerator>
+        <Numerator minusError="0.0" plusError="0.0">-3.6669301334768534E-4</Numerator>
+        <Numerator minusError="0.0" plusError="0.0">3.7610699655488133E-4</Numerator>
+        <Numerator minusError="0.0" plusError="0.0">8.542250143364072E-4</Numerator>
+        <Numerator minusError="0.0" plusError="0.0">3.0508099371218123E-5</Numerator>
+        <Numerator minusError="0.0" plusError="0.0">-0.0012762099504470825</Numerator>
+        <Numerator minusError="0.0" plusError="0.0">-9.109509992413223E-4</Numerator>
+        <Numerator minusError="0.0" plusError="0.0">0.0012766900472342968</Numerator>
+        <Numerator minusError="0.0" plusError="0.0">0.002151649910956621</Numerator>
+        <Numerator minusError="0.0" plusError="0.0">-4.615540092345327E-4</Numerator>
+        <Numerator minusError="0.0" plusError="0.0">-0.003337650094181299</Numerator>
+        <Numerator minusError="0.0" plusError="0.0">-0.0014093300560489297</Numerator>
+        <Numerator minusError="0.0" plusError="0.0">0.0037707199808210135</Numerator>
+        <Numerator minusError="0.0" plusError="0.0">0.004194139968603849</Numerator>
+        <Numerator minusError="0.0" plusError="0.0">-0.0026428799610584974</Numerator>
+        <Numerator minusError="0.0" plusError="0.0">-0.007201210130006075</Numerator>
+        <Numerator minusError="0.0" plusError="0.0">-6.440060096792877E-4</Numerator>
+        <Numerator minusError="0.0" plusError="0.0">0.009184000082314014</Numerator>
+        <Numerator minusError="0.0" plusError="0.0">0.006084450054913759</Numerator>
+        <Numerator minusError="0.0" plusError="0.0">-0.008578239940106869</Numerator>
+        <Numerator minusError="0.0" plusError="0.0">-0.012740099802613258</Numerator>
+        <Numerator minusError="0.0" plusError="0.0">0.003982250113040209</Numerator>
+        <Numerator minusError="0.0" plusError="0.0">0.018626099452376366</Numerator>
+        <Numerator minusError="0.0" plusError="0.0">0.005205200053751469</Numerator>
+        <Numerator minusError="0.0" plusError="0.0">-0.02094070054590702</Numerator>
+        <Numerator minusError="0.0" plusError="0.0">-0.01816290058195591</Numerator>
+        <Numerator minusError="0.0" plusError="0.0">0.016666900366544724</Numerator>
+        <Numerator minusError="0.0" plusError="0.0">0.03224480152130127</Numerator>
+        <Numerator minusError="0.0" plusError="0.0">-0.0034658799413591623</Numerator>
+        <Numerator minusError="0.0" plusError="0.0">-0.042952798306941986</Numerator>
+        <Numerator minusError="0.0" plusError="0.0">-0.019326500594615936</Numerator>
+        <Numerator minusError="0.0" plusError="0.0">0.04430900141596794</Numerator>
+        <Numerator minusError="0.0" plusError="0.0">0.04979090020060539</Numerator>
+        <Numerator minusError="0.0" plusError="0.0">-0.029416399076581</Numerator>
+        <Numerator minusError="0.0" plusError="0.0">-0.08260779827833176</Numerator>
+        <Numerator minusError="0.0" plusError="0.0">-0.00934165995568037</Numerator>
+        <Numerator minusError="0.0" plusError="0.0">0.10755199939012527</Numerator>
+        <Numerator minusError="0.0" plusError="0.0">0.08166039735078812</Numerator>
+        <Numerator minusError="0.0" plusError="0.0">-0.10311000049114227</Numerator>
+        <Numerator minusError="0.0" plusError="0.0">-0.20420800149440765</Numerator>
+        <Numerator minusError="0.0" plusError="0.0">-3.122309863101691E-5</Numerator>
+        <Numerator minusError="0.0" plusError="0.0">0.39043301343917847</Numerator>
+        <Numerator minusError="0.0" plusError="0.0">0.5899580121040344</Numerator>
+        <Numerator minusError="0.0" plusError="0.0">0.39043301343917847</Numerator>
+        <Numerator minusError="0.0" plusError="0.0">-3.122309863101691E-5</Numerator>
+        <Numerator minusError="0.0" plusError="0.0">-0.20420800149440765</Numerator>
+        <Numerator minusError="0.0" plusError="0.0">-0.10311000049114227</Numerator>
+        <Numerator minusError="0.0" plusError="0.0">0.08166039735078812</Numerator>
+        <Numerator minusError="0.0" plusError="0.0">0.10755199939012527</Numerator>
+        <Numerator minusError="0.0" plusError="0.0">-0.00934165995568037</Numerator>
+        <Numerator minusError="0.0" plusError="0.0">-0.08260779827833176</Numerator>
+        <Numerator minusError="0.0" plusError="0.0">-0.029416399076581</Numerator>
+        <Numerator minusError="0.0" plusError="0.0">0.04979090020060539</Numerator>
+        <Numerator minusError="0.0" plusError="0.0">0.04430900141596794</Numerator>
+        <Numerator minusError="0.0" plusError="0.0">-0.019326500594615936</Numerator>
+        <Numerator minusError="0.0" plusError="0.0">-0.042952798306941986</Numerator>
+        <Numerator minusError="0.0" plusError="0.0">-0.0034658799413591623</Numerator>
+        <Numerator minusError="0.0" plusError="0.0">0.03224480152130127</Numerator>
+        <Numerator minusError="0.0" plusError="0.0">0.016666900366544724</Numerator>
+        <Numerator minusError="0.0" plusError="0.0">-0.01816290058195591</Numerator>
+        <Numerator minusError="0.0" plusError="0.0">-0.02094070054590702</Numerator>
+        <Numerator minusError="0.0" plusError="0.0">0.005205200053751469</Numerator>
+        <Numerator minusError="0.0" plusError="0.0">0.018626099452376366</Numerator>
+        <Numerator minusError="0.0" plusError="0.0">0.003982250113040209</Numerator>
+        <Numerator minusError="0.0" plusError="0.0">-0.012740099802613258</Numerator>
+        <Numerator minusError="0.0" plusError="0.0">-0.008578239940106869</Numerator>
+        <Numerator minusError="0.0" plusError="0.0">0.006084450054913759</Numerator>
+        <Numerator minusError="0.0" plusError="0.0">0.009184000082314014</Numerator>
+        <Numerator minusError="0.0" plusError="0.0">-6.440060096792877E-4</Numerator>
+        <Numerator minusError="0.0" plusError="0.0">-0.007201210130006075</Numerator>
+        <Numerator minusError="0.0" plusError="0.0">-0.0026428799610584974</Numerator>
+        <Numerator minusError="0.0" plusError="0.0">0.004194139968603849</Numerator>
+        <Numerator minusError="0.0" plusError="0.0">0.0037707199808210135</Numerator>
+        <Numerator minusError="0.0" plusError="0.0">-0.0014093300560489297</Numerator>
+        <Numerator minusError="0.0" plusError="0.0">-0.003337650094181299</Numerator>
+        <Numerator minusError="0.0" plusError="0.0">-4.615540092345327E-4</Numerator>
+        <Numerator minusError="0.0" plusError="0.0">0.002151649910956621</Numerator>
+        <Numerator minusError="0.0" plusError="0.0">0.0012766900472342968</Numerator>
+        <Numerator minusError="0.0" plusError="0.0">-9.109509992413223E-4</Numerator>
+        <Numerator minusError="0.0" plusError="0.0">-0.0012762099504470825</Numerator>
+        <Numerator minusError="0.0" plusError="0.0">3.0508099371218123E-5</Numerator>
+        <Numerator minusError="0.0" plusError="0.0">8.542250143364072E-4</Numerator>
+        <Numerator minusError="0.0" plusError="0.0">3.7610699655488133E-4</Numerator>
+        <Numerator minusError="0.0" plusError="0.0">-3.6669301334768534E-4</Numerator>
+        <Numerator minusError="0.0" plusError="0.0">-4.10309003200382E-4</Numerator>
+        <Numerator minusError="0.0" plusError="0.0">2.5264500436605886E-5</Numerator>
+        <Numerator minusError="0.0" plusError="0.0">2.6182099827565253E-4</Numerator>
+        <Numerator minusError="0.0" plusError="0.0">1.2060200242558494E-4</Numerator>
+        <Numerator minusError="0.0" plusError="0.0">-9.998540190281346E-5</Numerator>
+        <Numerator minusError="0.0" plusError="0.0">-1.6231200424954295E-4</Numerator>
+        <Numerator minusError="0.0" plusError="0.0">-9.795949881663546E-5</Numerator>
+        <Numerator minusError="0.0" plusError="0.0">-2.9435499527608044E-5</Numerator>
+        <Numerator minusError="0.0" plusError="0.0">-3.0984699606051436E-6</Numerator>
+      </Coefficients>
+      <Decimation>
+        <InputSampleRate>400.0</InputSampleRate>
+        <Factor>2</Factor>
+        <Offset>0</Offset>
+        <Delay>0.125</Delay>
+        <Correction>0.125</Correction>
+      </Decimation>
+      <StageGain>
+        <Value>1.0</Value>
+        <Frequency>5.0</Frequency>
+      </StageGain>
+
+      </Stage>
+      <Stage number="11">
+      <Coefficients>
+        <InputUnits>
+          <Name>count</Name>
+          <Description>digital counts</Description>
+        </InputUnits>
+        <OutputUnits>
+          <Name>count</Name>
+          <Description>digital counts</Description>
+        </OutputUnits>
+        <CfTransferFunctionType>DIGITAL</CfTransferFunctionType>
+        <Numerator minusError="0.0" plusError="0.0">-4.7041998186614364E-5</Numerator>
+        <Numerator minusError="0.0" plusError="0.0">-1.8616700253915042E-4</Numerator>
+        <Numerator minusError="0.0" plusError="0.0">-2.922629937529564E-4</Numerator>
+        <Numerator minusError="0.0" plusError="0.0">-1.4513099449686706E-4</Numerator>
+        <Numerator minusError="0.0" plusError="0.0">2.1219099289737642E-4</Numerator>
+        <Numerator minusError="0.0" plusError="0.0">3.1027899240143597E-4</Numerator>
+        <Numerator minusError="0.0" plusError="0.0">-1.2411100033205003E-4</Numerator>
+        <Numerator minusError="0.0" plusError="0.0">-5.234709824435413E-4</Numerator>
+        <Numerator minusError="0.0" plusError="0.0">-1.1410300066927448E-4</Numerator>
+        <Numerator minusError="0.0" plusError="0.0">6.926240166649222E-4</Numerator>
+        <Numerator minusError="0.0" plusError="0.0">5.344810197129846E-4</Numerator>
+        <Numerator minusError="0.0" plusError="0.0">-6.956270080991089E-4</Numerator>
+        <Numerator minusError="0.0" plusError="0.0">-0.0010999899823218584</Numerator>
+        <Numerator minusError="0.0" plusError="0.0">4.0636598714627326E-4</Numerator>
+        <Numerator minusError="0.0" plusError="0.0">0.0016985300462692976</Numerator>
+        <Numerator minusError="0.0" plusError="0.0">2.732459979597479E-4</Numerator>
+        <Numerator minusError="0.0" plusError="0.0">-0.0021399299148470163</Numerator>
+        <Numerator minusError="0.0" plusError="0.0">-0.0013652299530804157</Numerator>
+        <Numerator minusError="0.0" plusError="0.0">0.002180960029363632</Numerator>
+        <Numerator minusError="0.0" plusError="0.0">0.002778500085696578</Numerator>
+        <Numerator minusError="0.0" plusError="0.0">-0.0015684099635109305</Numerator>
+        <Numerator minusError="0.0" plusError="0.0">-0.004278849810361862</Numerator>
+        <Numerator minusError="0.0" plusError="0.0">1.0809700324898586E-4</Numerator>
+        <Numerator minusError="0.0" plusError="0.0">0.005494949873536825</Numerator>
+        <Numerator minusError="0.0" plusError="0.0">0.0022630400490015745</Numerator>
+        <Numerator minusError="0.0" plusError="0.0">-0.005950360093265772</Numerator>
+        <Numerator minusError="0.0" plusError="0.0">-0.00541087007150054</Numerator>
+        <Numerator minusError="0.0" plusError="0.0">0.005135629791766405</Numerator>
+        <Numerator minusError="0.0" plusError="0.0">0.008955069817602634</Numerator>
+        <Numerator minusError="0.0" plusError="0.0">-0.0026013399474322796</Numerator>
+        <Numerator minusError="0.0" plusError="0.0">-0.01226510014384985</Numerator>
+        <Numerator minusError="0.0" plusError="0.0">-0.0019397500436753035</Numerator>
+        <Numerator minusError="0.0" plusError="0.0">0.01447799988090992</Numerator>
+        <Numerator minusError="0.0" plusError="0.0">0.008519680239260197</Numerator>
+        <Numerator minusError="0.0" plusError="0.0">-0.014560099691152573</Numerator>
+        <Numerator minusError="0.0" plusError="0.0">-0.016865199431777</Numerator>
+        <Numerator minusError="0.0" plusError="0.0">0.01134019996970892</Numerator>
+        <Numerator minusError="0.0" plusError="0.0">0.02638380043208599</Numerator>
+        <Numerator minusError="0.0" plusError="0.0">-0.0034461000468581915</Numerator>
+        <Numerator minusError="0.0" plusError="0.0">-0.036223601549863815</Numerator>
+        <Numerator minusError="0.0" plusError="0.0">-0.011102999560534954</Numerator>
+        <Numerator minusError="0.0" plusError="0.0">0.04537789896130562</Numerator>
+        <Numerator minusError="0.0" plusError="0.0">0.036639999598264694</Numerator>
+        <Numerator minusError="0.0" plusError="0.0">-0.05282359942793846</Numerator>
+        <Numerator minusError="0.0" plusError="0.0">-0.08887209743261337</Numerator>
+        <Numerator minusError="0.0" plusError="0.0">0.05768800154328346</Numerator>
+        <Numerator minusError="0.0" plusError="0.0">0.3126339912414551</Numerator>
+        <Numerator minusError="0.0" plusError="0.0">0.4410719871520996</Numerator>
+        <Numerator minusError="0.0" plusError="0.0">0.3126339912414551</Numerator>
+        <Numerator minusError="0.0" plusError="0.0">0.05768800154328346</Numerator>
+        <Numerator minusError="0.0" plusError="0.0">-0.08887209743261337</Numerator>
+        <Numerator minusError="0.0" plusError="0.0">-0.05282359942793846</Numerator>
+        <Numerator minusError="0.0" plusError="0.0">0.036639999598264694</Numerator>
+        <Numerator minusError="0.0" plusError="0.0">0.04537789896130562</Numerator>
+        <Numerator minusError="0.0" plusError="0.0">-0.011102999560534954</Numerator>
+        <Numerator minusError="0.0" plusError="0.0">-0.036223601549863815</Numerator>
+        <Numerator minusError="0.0" plusError="0.0">-0.0034461000468581915</Numerator>
+        <Numerator minusError="0.0" plusError="0.0">0.02638380043208599</Numerator>
+        <Numerator minusError="0.0" plusError="0.0">0.01134019996970892</Numerator>
+        <Numerator minusError="0.0" plusError="0.0">-0.016865199431777</Numerator>
+        <Numerator minusError="0.0" plusError="0.0">-0.014560099691152573</Numerator>
+        <Numerator minusError="0.0" plusError="0.0">0.008519680239260197</Numerator>
+        <Numerator minusError="0.0" plusError="0.0">0.01447799988090992</Numerator>
+        <Numerator minusError="0.0" plusError="0.0">-0.0019397500436753035</Numerator>
+        <Numerator minusError="0.0" plusError="0.0">-0.01226510014384985</Numerator>
+        <Numerator minusError="0.0" plusError="0.0">-0.0026013399474322796</Numerator>
+        <Numerator minusError="0.0" plusError="0.0">0.008955069817602634</Numerator>
+        <Numerator minusError="0.0" plusError="0.0">0.005135629791766405</Numerator>
+        <Numerator minusError="0.0" plusError="0.0">-0.00541087007150054</Numerator>
+        <Numerator minusError="0.0" plusError="0.0">-0.005950360093265772</Numerator>
+        <Numerator minusError="0.0" plusError="0.0">0.0022630400490015745</Numerator>
+        <Numerator minusError="0.0" plusError="0.0">0.005494949873536825</Numerator>
+        <Numerator minusError="0.0" plusError="0.0">1.0809700324898586E-4</Numerator>
+        <Numerator minusError="0.0" plusError="0.0">-0.004278849810361862</Numerator>
+        <Numerator minusError="0.0" plusError="0.0">-0.0015684099635109305</Numerator>
+        <Numerator minusError="0.0" plusError="0.0">0.002778500085696578</Numerator>
+        <Numerator minusError="0.0" plusError="0.0">0.002180960029363632</Numerator>
+        <Numerator minusError="0.0" plusError="0.0">-0.0013652299530804157</Numerator>
+        <Numerator minusError="0.0" plusError="0.0">-0.0021399299148470163</Numerator>
+        <Numerator minusError="0.0" plusError="0.0">2.732459979597479E-4</Numerator>
+        <Numerator minusError="0.0" plusError="0.0">0.0016985300462692976</Numerator>
+        <Numerator minusError="0.0" plusError="0.0">4.0636598714627326E-4</Numerator>
+        <Numerator minusError="0.0" plusError="0.0">-0.0010999899823218584</Numerator>
+        <Numerator minusError="0.0" plusError="0.0">-6.956270080991089E-4</Numerator>
+        <Numerator minusError="0.0" plusError="0.0">5.344810197129846E-4</Numerator>
+        <Numerator minusError="0.0" plusError="0.0">6.926240166649222E-4</Numerator>
+        <Numerator minusError="0.0" plusError="0.0">-1.1410300066927448E-4</Numerator>
+        <Numerator minusError="0.0" plusError="0.0">-5.234709824435413E-4</Numerator>
+        <Numerator minusError="0.0" plusError="0.0">-1.2411100033205003E-4</Numerator>
+        <Numerator minusError="0.0" plusError="0.0">3.1027899240143597E-4</Numerator>
+        <Numerator minusError="0.0" plusError="0.0">2.1219099289737642E-4</Numerator>
+        <Numerator minusError="0.0" plusError="0.0">-1.4513099449686706E-4</Numerator>
+        <Numerator minusError="0.0" plusError="0.0">-2.922629937529564E-4</Numerator>
+        <Numerator minusError="0.0" plusError="0.0">-1.8616700253915042E-4</Numerator>
+        <Numerator minusError="0.0" plusError="0.0">-4.7041998186614364E-5</Numerator>
+      </Coefficients>
+      <Decimation>
+        <InputSampleRate>200.0</InputSampleRate>
+        <Factor>2</Factor>
+        <Offset>0</Offset>
+        <Delay>0.235</Delay>
+        <Correction>0.235</Correction>
+      </Decimation>
+      <StageGain>
+        <Value>1.0</Value>
+        <Frequency>5.0</Frequency>
+      </StageGain>
+
+      </Stage>
+     </Response>
+    </Channel>
+    <Channel code="EHZ" locationCode="" startDate="2013-01-25T07:10:00.0000" endDate="2014-01-04T01:39:00.0000" restrictedStatus="open">
+     <Latitude>-84.4739</Latitude>
+     <Longitude>-157.5456</Longitude>
+     <Elevation>115</Elevation>
+     <Depth>0</Depth>
+     <Dip>90</Dip>
+     <Type>GEOPHYSICAL</Type>
+     <SampleRate>1E02</SampleRate>
+     <ClockDrift>1E-04</ClockDrift>
+     <CalibrationUnits>
+      <Name>V</Name>
+      <Description>emf in volts</Description>
+     </CalibrationUnits>
+     <Sensor>
+      <Description>Mark Products L22/Reftek 130 Datalogger</Description>
+     </Sensor>
+     <Response>
+     <InstrumentSensitivity>
+       <Value>1.74992E9</Value>
+       <Frequency>5.0</Frequency>
+       <InputUnits>
+         <Name>m/s</Name>
+         <Description>velocity in meters per second</Description>
+       </InputUnits>
+       <OutputUnits>
+         <Name>count</Name>
+         <Description>digital counts</Description>
+       </OutputUnits>
+     </InstrumentSensitivity>
+      <Stage number="1">
+      <PolesZeros>
+        <InputUnits>
+          <Name>m/s</Name>
+          <Description>velocity in meters per second</Description>
+        </InputUnits>
+        <OutputUnits>
+          <Name>V</Name>
+          <Description>emf in volts</Description>
+        </OutputUnits>
+        <PzTransferFunctionType>LAPLACE (RADIANS/SECOND)</PzTransferFunctionType>
+        <NormalizationFactor>1.012719988822937</NormalizationFactor>
+        <NormalizationFrequency>5.0</NormalizationFrequency>
+        <Zero number="0">
+          <Real minusError="0.0" plusError="0.0">0.0</Real>
+          <Imaginary minusError="0.0" plusError="0.0">0.0</Imaginary>
+        </Zero>
+        <Zero number="1">
+          <Real minusError="0.0" plusError="0.0">0.0</Real>
+          <Imaginary minusError="0.0" plusError="0.0">0.0</Imaginary>
+        </Zero>
+        <Pole number="0">
+          <Real minusError="0.0" plusError="0.0">-8.88599967956543</Real>
+          <Imaginary minusError="0.0" plusError="0.0">8.88599967956543</Imaginary>
+        </Pole>
+        <Pole number="1">
+          <Real minusError="0.0" plusError="0.0">-8.88599967956543</Real>
+          <Imaginary minusError="0.0" plusError="0.0">-8.88599967956543</Imaginary>
+        </Pole>
+      </PolesZeros>
+      <StageGain>
+        <Value>86.8947</Value>
+        <Frequency>5.0</Frequency>
+      </StageGain>
+
+      </Stage>
+      <Stage number="2">
+      <StageGain>
+        <Value>32.0</Value>
+        <Frequency>5.0</Frequency>
+      </StageGain>
+
+      </Stage>
+      <Stage number="3">
+      <Coefficients>
+        <InputUnits>
+          <Name>V</Name>
+          <Description>emf in volts</Description>
+        </InputUnits>
+        <OutputUnits>
+          <Name>count</Name>
+          <Description>digital counts</Description>
+        </OutputUnits>
+        <CfTransferFunctionType>DIGITAL</CfTransferFunctionType>
+      </Coefficients>
+      <Decimation>
+        <InputSampleRate>102400.0</InputSampleRate>
+        <Factor>1</Factor>
+        <Offset>0</Offset>
+        <Delay>0.0</Delay>
+        <Correction>0.0</Correction>
+      </Decimation>
+      <StageGain>
+        <Value>629330.0</Value>
+        <Frequency>5.0</Frequency>
+      </StageGain>
+
+      </Stage>
+      <Stage number="4">
+      <Coefficients>
+        <InputUnits>
+          <Name>count</Name>
+          <Description>digital counts</Description>
+        </InputUnits>
+        <OutputUnits>
+          <Name>count</Name>
+          <Description>digital counts</Description>
+        </OutputUnits>
+        <CfTransferFunctionType>DIGITAL</CfTransferFunctionType>
+        <Numerator minusError="0.0" plusError="0.0">2.4414100334979594E-4</Numerator>
+        <Numerator minusError="0.0" plusError="0.0">9.765619761310518E-4</Numerator>
+        <Numerator minusError="0.0" plusError="0.0">0.0024414099752902985</Numerator>
+        <Numerator minusError="0.0" plusError="0.0">0.0048828101716935635</Numerator>
+        <Numerator minusError="0.0" plusError="0.0">0.00854492001235485</Numerator>
+        <Numerator minusError="0.0" plusError="0.0">0.013671900145709515</Numerator>
+        <Numerator minusError="0.0" plusError="0.0">0.020507799461483955</Numerator>
+        <Numerator minusError="0.0" plusError="0.0">0.02929689921438694</Numerator>
+        <Numerator minusError="0.0" plusError="0.0">0.03930659964680672</Numerator>
+        <Numerator minusError="0.0" plusError="0.0">0.049804698675870895</Numerator>
+        <Numerator minusError="0.0" plusError="0.0">0.0600586012005806</Numerator>
+        <Numerator minusError="0.0" plusError="0.0">0.06933590024709702</Numerator>
+        <Numerator minusError="0.0" plusError="0.0">0.076904296875</Numerator>
+        <Numerator minusError="0.0" plusError="0.0">0.08203119784593582</Numerator>
+        <Numerator minusError="0.0" plusError="0.0">0.08398439735174179</Numerator>
+        <Numerator minusError="0.0" plusError="0.0">0.08203119784593582</Numerator>
+        <Numerator minusError="0.0" plusError="0.0">0.076904296875</Numerator>
+        <Numerator minusError="0.0" plusError="0.0">0.06933590024709702</Numerator>
+        <Numerator minusError="0.0" plusError="0.0">0.0600586012005806</Numerator>
+        <Numerator minusError="0.0" plusError="0.0">0.049804698675870895</Numerator>
+        <Numerator minusError="0.0" plusError="0.0">0.03930659964680672</Numerator>
+        <Numerator minusError="0.0" plusError="0.0">0.02929689921438694</Numerator>
+        <Numerator minusError="0.0" plusError="0.0">0.020507799461483955</Numerator>
+        <Numerator minusError="0.0" plusError="0.0">0.013671900145709515</Numerator>
+        <Numerator minusError="0.0" plusError="0.0">0.00854492001235485</Numerator>
+        <Numerator minusError="0.0" plusError="0.0">0.0048828101716935635</Numerator>
+        <Numerator minusError="0.0" plusError="0.0">0.0024414099752902985</Numerator>
+        <Numerator minusError="0.0" plusError="0.0">9.765619761310518E-4</Numerator>
+        <Numerator minusError="0.0" plusError="0.0">2.4414100334979594E-4</Numerator>
+      </Coefficients>
+      <Decimation>
+        <InputSampleRate>102400.0</InputSampleRate>
+        <Factor>8</Factor>
+        <Offset>0</Offset>
+        <Delay>1.3672E-4</Delay>
+        <Correction>1.3672E-4</Correction>
+      </Decimation>
+      <StageGain>
+        <Value>1.0</Value>
+        <Frequency>5.0</Frequency>
+      </StageGain>
+
+      </Stage>
+      <Stage number="5">
+      <Coefficients>
+        <InputUnits>
+          <Name>count</Name>
+          <Description>digital counts</Description>
+        </InputUnits>
+        <OutputUnits>
+          <Name>count</Name>
+          <Description>digital counts</Description>
+        </OutputUnits>
+        <CfTransferFunctionType>DIGITAL</CfTransferFunctionType>
+        <Numerator minusError="0.0" plusError="0.0">2.4414100334979594E-4</Numerator>
+        <Numerator minusError="0.0" plusError="0.0">0.00292969006113708</Numerator>
+        <Numerator minusError="0.0" plusError="0.0">0.016113299876451492</Numerator>
+        <Numerator minusError="0.0" plusError="0.0">0.053710900247097015</Numerator>
+        <Numerator minusError="0.0" plusError="0.0">0.12084999680519104</Numerator>
+        <Numerator minusError="0.0" plusError="0.0">0.19335900247097015</Numerator>
+        <Numerator minusError="0.0" plusError="0.0">0.22558599710464478</Numerator>
+        <Numerator minusError="0.0" plusError="0.0">0.19335900247097015</Numerator>
+        <Numerator minusError="0.0" plusError="0.0">0.12084999680519104</Numerator>
+        <Numerator minusError="0.0" plusError="0.0">0.053710900247097015</Numerator>
+        <Numerator minusError="0.0" plusError="0.0">0.016113299876451492</Numerator>
+        <Numerator minusError="0.0" plusError="0.0">0.00292969006113708</Numerator>
+        <Numerator minusError="0.0" plusError="0.0">2.4414100334979594E-4</Numerator>
+      </Coefficients>
+      <Decimation>
+        <InputSampleRate>12800.0</InputSampleRate>
+        <Factor>2</Factor>
+        <Offset>0</Offset>
+        <Delay>4.6875E-4</Delay>
+        <Correction>4.6875E-4</Correction>
+      </Decimation>
+      <StageGain>
+        <Value>1.0</Value>
+        <Frequency>5.0</Frequency>
+      </StageGain>
+
+      </Stage>
+      <Stage number="6">
+      <Coefficients>
+        <InputUnits>
+          <Name>count</Name>
+          <Description>digital counts</Description>
+        </InputUnits>
+        <OutputUnits>
+          <Name>count</Name>
+          <Description>digital counts</Description>
+        </OutputUnits>
+        <CfTransferFunctionType>DIGITAL</CfTransferFunctionType>
+        <Numerator minusError="0.0" plusError="0.0">2.4414100334979594E-4</Numerator>
+        <Numerator minusError="0.0" plusError="0.0">0.00292969006113708</Numerator>
+        <Numerator minusError="0.0" plusError="0.0">0.016113299876451492</Numerator>
+        <Numerator minusError="0.0" plusError="0.0">0.053710900247097015</Numerator>
+        <Numerator minusError="0.0" plusError="0.0">0.12084999680519104</Numerator>
+        <Numerator minusError="0.0" plusError="0.0">0.19335900247097015</Numerator>
+        <Numerator minusError="0.0" plusError="0.0">0.22558599710464478</Numerator>
+        <Numerator minusError="0.0" plusError="0.0">0.19335900247097015</Numerator>
+        <Numerator minusError="0.0" plusError="0.0">0.12084999680519104</Numerator>
+        <Numerator minusError="0.0" plusError="0.0">0.053710900247097015</Numerator>
+        <Numerator minusError="0.0" plusError="0.0">0.016113299876451492</Numerator>
+        <Numerator minusError="0.0" plusError="0.0">0.00292969006113708</Numerator>
+        <Numerator minusError="0.0" plusError="0.0">2.4414100334979594E-4</Numerator>
+      </Coefficients>
+      <Decimation>
+        <InputSampleRate>6400.0</InputSampleRate>
+        <Factor>2</Factor>
+        <Offset>0</Offset>
+        <Delay>9.375E-4</Delay>
+        <Correction>9.375E-4</Correction>
+      </Decimation>
+      <StageGain>
+        <Value>1.0</Value>
+        <Frequency>5.0</Frequency>
+      </StageGain>
+
+      </Stage>
+      <Stage number="7">
+      <Coefficients>
+        <InputUnits>
+          <Name>count</Name>
+          <Description>digital counts</Description>
+        </InputUnits>
+        <OutputUnits>
+          <Name>count</Name>
+          <Description>digital counts</Description>
+        </OutputUnits>
+        <CfTransferFunctionType>DIGITAL</CfTransferFunctionType>
+        <Numerator minusError="0.0" plusError="0.0">2.4414100334979594E-4</Numerator>
+        <Numerator minusError="0.0" plusError="0.0">0.00292969006113708</Numerator>
+        <Numerator minusError="0.0" plusError="0.0">0.016113299876451492</Numerator>
+        <Numerator minusError="0.0" plusError="0.0">0.053710900247097015</Numerator>
+        <Numerator minusError="0.0" plusError="0.0">0.12084999680519104</Numerator>
+        <Numerator minusError="0.0" plusError="0.0">0.19335900247097015</Numerator>
+        <Numerator minusError="0.0" plusError="0.0">0.22558599710464478</Numerator>
+        <Numerator minusError="0.0" plusError="0.0">0.19335900247097015</Numerator>
+        <Numerator minusError="0.0" plusError="0.0">0.12084999680519104</Numerator>
+        <Numerator minusError="0.0" plusError="0.0">0.053710900247097015</Numerator>
+        <Numerator minusError="0.0" plusError="0.0">0.016113299876451492</Numerator>
+        <Numerator minusError="0.0" plusError="0.0">0.00292969006113708</Numerator>
+        <Numerator minusError="0.0" plusError="0.0">2.4414100334979594E-4</Numerator>
+      </Coefficients>
+      <Decimation>
+        <InputSampleRate>3200.0</InputSampleRate>
+        <Factor>2</Factor>
+        <Offset>0</Offset>
+        <Delay>0.001875</Delay>
+        <Correction>0.001875</Correction>
+      </Decimation>
+      <StageGain>
+        <Value>1.0</Value>
+        <Frequency>5.0</Frequency>
+      </StageGain>
+
+      </Stage>
+      <Stage number="8">
+      <Coefficients>
+        <InputUnits>
+          <Name>count</Name>
+          <Description>digital counts</Description>
+        </InputUnits>
+        <OutputUnits>
+          <Name>count</Name>
+          <Description>digital counts</Description>
+        </OutputUnits>
+        <CfTransferFunctionType>DIGITAL</CfTransferFunctionType>
+        <Numerator minusError="0.0" plusError="0.0">2.4414100334979594E-4</Numerator>
+        <Numerator minusError="0.0" plusError="0.0">0.00292969006113708</Numerator>
+        <Numerator minusError="0.0" plusError="0.0">0.016113299876451492</Numerator>
+        <Numerator minusError="0.0" plusError="0.0">0.053710900247097015</Numerator>
+        <Numerator minusError="0.0" plusError="0.0">0.12084999680519104</Numerator>
+        <Numerator minusError="0.0" plusError="0.0">0.19335900247097015</Numerator>
+        <Numerator minusError="0.0" plusError="0.0">0.22558599710464478</Numerator>
+        <Numerator minusError="0.0" plusError="0.0">0.19335900247097015</Numerator>
+        <Numerator minusError="0.0" plusError="0.0">0.12084999680519104</Numerator>
+        <Numerator minusError="0.0" plusError="0.0">0.053710900247097015</Numerator>
+        <Numerator minusError="0.0" plusError="0.0">0.016113299876451492</Numerator>
+        <Numerator minusError="0.0" plusError="0.0">0.00292969006113708</Numerator>
+        <Numerator minusError="0.0" plusError="0.0">2.4414100334979594E-4</Numerator>
+      </Coefficients>
+      <Decimation>
+        <InputSampleRate>1600.0</InputSampleRate>
+        <Factor>2</Factor>
+        <Offset>0</Offset>
+        <Delay>0.00375</Delay>
+        <Correction>0.00375</Correction>
+      </Decimation>
+      <StageGain>
+        <Value>1.0</Value>
+        <Frequency>5.0</Frequency>
+      </StageGain>
+
+      </Stage>
+      <Stage number="9">
+      <Coefficients>
+        <InputUnits>
+          <Name>count</Name>
+          <Description>digital counts</Description>
+        </InputUnits>
+        <OutputUnits>
+          <Name>count</Name>
+          <Description>digital counts</Description>
+        </OutputUnits>
+        <CfTransferFunctionType>DIGITAL</CfTransferFunctionType>
+        <Numerator minusError="0.0" plusError="0.0">2.4414100334979594E-4</Numerator>
+        <Numerator minusError="0.0" plusError="0.0">0.00292969006113708</Numerator>
+        <Numerator minusError="0.0" plusError="0.0">0.016113299876451492</Numerator>
+        <Numerator minusError="0.0" plusError="0.0">0.053710900247097015</Numerator>
+        <Numerator minusError="0.0" plusError="0.0">0.12084999680519104</Numerator>
+        <Numerator minusError="0.0" plusError="0.0">0.19335900247097015</Numerator>
+        <Numerator minusError="0.0" plusError="0.0">0.22558599710464478</Numerator>
+        <Numerator minusError="0.0" plusError="0.0">0.19335900247097015</Numerator>
+        <Numerator minusError="0.0" plusError="0.0">0.12084999680519104</Numerator>
+        <Numerator minusError="0.0" plusError="0.0">0.053710900247097015</Numerator>
+        <Numerator minusError="0.0" plusError="0.0">0.016113299876451492</Numerator>
+        <Numerator minusError="0.0" plusError="0.0">0.00292969006113708</Numerator>
+        <Numerator minusError="0.0" plusError="0.0">2.4414100334979594E-4</Numerator>
+      </Coefficients>
+      <Decimation>
+        <InputSampleRate>800.0</InputSampleRate>
+        <Factor>2</Factor>
+        <Offset>0</Offset>
+        <Delay>0.0075</Delay>
+        <Correction>0.0075</Correction>
+      </Decimation>
+      <StageGain>
+        <Value>1.0</Value>
+        <Frequency>5.0</Frequency>
+      </StageGain>
+
+      </Stage>
+      <Stage number="10">
+      <Coefficients>
+        <InputUnits>
+          <Name>count</Name>
+          <Description>digital counts</Description>
+        </InputUnits>
+        <OutputUnits>
+          <Name>count</Name>
+          <Description>digital counts</Description>
+        </OutputUnits>
+        <CfTransferFunctionType>DIGITAL</CfTransferFunctionType>
+        <Numerator minusError="0.0" plusError="0.0">-7.150320016080514E-7</Numerator>
+        <Numerator minusError="0.0" plusError="0.0">-5.601089924311964E-6</Numerator>
+        <Numerator minusError="0.0" plusError="0.0">-2.62178991761175E-6</Numerator>
+        <Numerator minusError="0.0" plusError="0.0">-4.3140298657817766E-5</Numerator>
+        <Numerator minusError="0.0" plusError="0.0">-4.647709829441737E-6</Numerator>
+        <Numerator minusError="0.0" plusError="0.0">1.4300600241767825E-6</Numerator>
+        <Numerator minusError="0.0" plusError="0.0">2.3476899514207616E-5</Numerator>
+        <Numerator minusError="0.0" plusError="0.0">1.4300600241767825E-6</Numerator>
+        <Numerator minusError="0.0" plusError="0.0">-5.27931988472119E-5</Numerator>
+        <Numerator minusError="0.0" plusError="0.0">-3.6669301334768534E-4</Numerator>
+        <Numerator minusError="0.0" plusError="0.0">3.7610699655488133E-4</Numerator>
+        <Numerator minusError="0.0" plusError="0.0">8.542250143364072E-4</Numerator>
+        <Numerator minusError="0.0" plusError="0.0">3.0508099371218123E-5</Numerator>
+        <Numerator minusError="0.0" plusError="0.0">-0.0012762099504470825</Numerator>
+        <Numerator minusError="0.0" plusError="0.0">-9.109509992413223E-4</Numerator>
+        <Numerator minusError="0.0" plusError="0.0">0.0012766900472342968</Numerator>
+        <Numerator minusError="0.0" plusError="0.0">0.002151649910956621</Numerator>
+        <Numerator minusError="0.0" plusError="0.0">-4.615540092345327E-4</Numerator>
+        <Numerator minusError="0.0" plusError="0.0">-0.003337650094181299</Numerator>
+        <Numerator minusError="0.0" plusError="0.0">-0.0014093300560489297</Numerator>
+        <Numerator minusError="0.0" plusError="0.0">0.0037707199808210135</Numerator>
+        <Numerator minusError="0.0" plusError="0.0">0.004194139968603849</Numerator>
+        <Numerator minusError="0.0" plusError="0.0">-0.0026428799610584974</Numerator>
+        <Numerator minusError="0.0" plusError="0.0">-0.007201210130006075</Numerator>
+        <Numerator minusError="0.0" plusError="0.0">-6.440060096792877E-4</Numerator>
+        <Numerator minusError="0.0" plusError="0.0">0.009184000082314014</Numerator>
+        <Numerator minusError="0.0" plusError="0.0">0.006084450054913759</Numerator>
+        <Numerator minusError="0.0" plusError="0.0">-0.008578239940106869</Numerator>
+        <Numerator minusError="0.0" plusError="0.0">-0.012740099802613258</Numerator>
+        <Numerator minusError="0.0" plusError="0.0">0.003982250113040209</Numerator>
+        <Numerator minusError="0.0" plusError="0.0">0.018626099452376366</Numerator>
+        <Numerator minusError="0.0" plusError="0.0">0.005205200053751469</Numerator>
+        <Numerator minusError="0.0" plusError="0.0">-0.02094070054590702</Numerator>
+        <Numerator minusError="0.0" plusError="0.0">-0.01816290058195591</Numerator>
+        <Numerator minusError="0.0" plusError="0.0">0.016666900366544724</Numerator>
+        <Numerator minusError="0.0" plusError="0.0">0.03224480152130127</Numerator>
+        <Numerator minusError="0.0" plusError="0.0">-0.0034658799413591623</Numerator>
+        <Numerator minusError="0.0" plusError="0.0">-0.042952798306941986</Numerator>
+        <Numerator minusError="0.0" plusError="0.0">-0.019326500594615936</Numerator>
+        <Numerator minusError="0.0" plusError="0.0">0.04430900141596794</Numerator>
+        <Numerator minusError="0.0" plusError="0.0">0.04979090020060539</Numerator>
+        <Numerator minusError="0.0" plusError="0.0">-0.029416399076581</Numerator>
+        <Numerator minusError="0.0" plusError="0.0">-0.08260779827833176</Numerator>
+        <Numerator minusError="0.0" plusError="0.0">-0.00934165995568037</Numerator>
+        <Numerator minusError="0.0" plusError="0.0">0.10755199939012527</Numerator>
+        <Numerator minusError="0.0" plusError="0.0">0.08166039735078812</Numerator>
+        <Numerator minusError="0.0" plusError="0.0">-0.10311000049114227</Numerator>
+        <Numerator minusError="0.0" plusError="0.0">-0.20420800149440765</Numerator>
+        <Numerator minusError="0.0" plusError="0.0">-3.122309863101691E-5</Numerator>
+        <Numerator minusError="0.0" plusError="0.0">0.39043301343917847</Numerator>
+        <Numerator minusError="0.0" plusError="0.0">0.5899580121040344</Numerator>
+        <Numerator minusError="0.0" plusError="0.0">0.39043301343917847</Numerator>
+        <Numerator minusError="0.0" plusError="0.0">-3.122309863101691E-5</Numerator>
+        <Numerator minusError="0.0" plusError="0.0">-0.20420800149440765</Numerator>
+        <Numerator minusError="0.0" plusError="0.0">-0.10311000049114227</Numerator>
+        <Numerator minusError="0.0" plusError="0.0">0.08166039735078812</Numerator>
+        <Numerator minusError="0.0" plusError="0.0">0.10755199939012527</Numerator>
+        <Numerator minusError="0.0" plusError="0.0">-0.00934165995568037</Numerator>
+        <Numerator minusError="0.0" plusError="0.0">-0.08260779827833176</Numerator>
+        <Numerator minusError="0.0" plusError="0.0">-0.029416399076581</Numerator>
+        <Numerator minusError="0.0" plusError="0.0">0.04979090020060539</Numerator>
+        <Numerator minusError="0.0" plusError="0.0">0.04430900141596794</Numerator>
+        <Numerator minusError="0.0" plusError="0.0">-0.019326500594615936</Numerator>
+        <Numerator minusError="0.0" plusError="0.0">-0.042952798306941986</Numerator>
+        <Numerator minusError="0.0" plusError="0.0">-0.0034658799413591623</Numerator>
+        <Numerator minusError="0.0" plusError="0.0">0.03224480152130127</Numerator>
+        <Numerator minusError="0.0" plusError="0.0">0.016666900366544724</Numerator>
+        <Numerator minusError="0.0" plusError="0.0">-0.01816290058195591</Numerator>
+        <Numerator minusError="0.0" plusError="0.0">-0.02094070054590702</Numerator>
+        <Numerator minusError="0.0" plusError="0.0">0.005205200053751469</Numerator>
+        <Numerator minusError="0.0" plusError="0.0">0.018626099452376366</Numerator>
+        <Numerator minusError="0.0" plusError="0.0">0.003982250113040209</Numerator>
+        <Numerator minusError="0.0" plusError="0.0">-0.012740099802613258</Numerator>
+        <Numerator minusError="0.0" plusError="0.0">-0.008578239940106869</Numerator>
+        <Numerator minusError="0.0" plusError="0.0">0.006084450054913759</Numerator>
+        <Numerator minusError="0.0" plusError="0.0">0.009184000082314014</Numerator>
+        <Numerator minusError="0.0" plusError="0.0">-6.440060096792877E-4</Numerator>
+        <Numerator minusError="0.0" plusError="0.0">-0.007201210130006075</Numerator>
+        <Numerator minusError="0.0" plusError="0.0">-0.0026428799610584974</Numerator>
+        <Numerator minusError="0.0" plusError="0.0">0.004194139968603849</Numerator>
+        <Numerator minusError="0.0" plusError="0.0">0.0037707199808210135</Numerator>
+        <Numerator minusError="0.0" plusError="0.0">-0.0014093300560489297</Numerator>
+        <Numerator minusError="0.0" plusError="0.0">-0.003337650094181299</Numerator>
+        <Numerator minusError="0.0" plusError="0.0">-4.615540092345327E-4</Numerator>
+        <Numerator minusError="0.0" plusError="0.0">0.002151649910956621</Numerator>
+        <Numerator minusError="0.0" plusError="0.0">0.0012766900472342968</Numerator>
+        <Numerator minusError="0.0" plusError="0.0">-9.109509992413223E-4</Numerator>
+        <Numerator minusError="0.0" plusError="0.0">-0.0012762099504470825</Numerator>
+        <Numerator minusError="0.0" plusError="0.0">3.0508099371218123E-5</Numerator>
+        <Numerator minusError="0.0" plusError="0.0">8.542250143364072E-4</Numerator>
+        <Numerator minusError="0.0" plusError="0.0">3.7610699655488133E-4</Numerator>
+        <Numerator minusError="0.0" plusError="0.0">-3.6669301334768534E-4</Numerator>
+        <Numerator minusError="0.0" plusError="0.0">-4.10309003200382E-4</Numerator>
+        <Numerator minusError="0.0" plusError="0.0">2.5264500436605886E-5</Numerator>
+        <Numerator minusError="0.0" plusError="0.0">2.6182099827565253E-4</Numerator>
+        <Numerator minusError="0.0" plusError="0.0">1.2060200242558494E-4</Numerator>
+        <Numerator minusError="0.0" plusError="0.0">-9.998540190281346E-5</Numerator>
+        <Numerator minusError="0.0" plusError="0.0">-1.6231200424954295E-4</Numerator>
+        <Numerator minusError="0.0" plusError="0.0">-9.795949881663546E-5</Numerator>
+        <Numerator minusError="0.0" plusError="0.0">-2.9435499527608044E-5</Numerator>
+        <Numerator minusError="0.0" plusError="0.0">-3.0984699606051436E-6</Numerator>
+      </Coefficients>
+      <Decimation>
+        <InputSampleRate>400.0</InputSampleRate>
+        <Factor>2</Factor>
+        <Offset>0</Offset>
+        <Delay>0.125</Delay>
+        <Correction>0.125</Correction>
+      </Decimation>
+      <StageGain>
+        <Value>1.0</Value>
+        <Frequency>5.0</Frequency>
+      </StageGain>
+
+      </Stage>
+      <Stage number="11">
+      <Coefficients>
+        <InputUnits>
+          <Name>count</Name>
+          <Description>digital counts</Description>
+        </InputUnits>
+        <OutputUnits>
+          <Name>count</Name>
+          <Description>digital counts</Description>
+        </OutputUnits>
+        <CfTransferFunctionType>DIGITAL</CfTransferFunctionType>
+        <Numerator minusError="0.0" plusError="0.0">-4.7041998186614364E-5</Numerator>
+        <Numerator minusError="0.0" plusError="0.0">-1.8616700253915042E-4</Numerator>
+        <Numerator minusError="0.0" plusError="0.0">-2.922629937529564E-4</Numerator>
+        <Numerator minusError="0.0" plusError="0.0">-1.4513099449686706E-4</Numerator>
+        <Numerator minusError="0.0" plusError="0.0">2.1219099289737642E-4</Numerator>
+        <Numerator minusError="0.0" plusError="0.0">3.1027899240143597E-4</Numerator>
+        <Numerator minusError="0.0" plusError="0.0">-1.2411100033205003E-4</Numerator>
+        <Numerator minusError="0.0" plusError="0.0">-5.234709824435413E-4</Numerator>
+        <Numerator minusError="0.0" plusError="0.0">-1.1410300066927448E-4</Numerator>
+        <Numerator minusError="0.0" plusError="0.0">6.926240166649222E-4</Numerator>
+        <Numerator minusError="0.0" plusError="0.0">5.344810197129846E-4</Numerator>
+        <Numerator minusError="0.0" plusError="0.0">-6.956270080991089E-4</Numerator>
+        <Numerator minusError="0.0" plusError="0.0">-0.0010999899823218584</Numerator>
+        <Numerator minusError="0.0" plusError="0.0">4.0636598714627326E-4</Numerator>
+        <Numerator minusError="0.0" plusError="0.0">0.0016985300462692976</Numerator>
+        <Numerator minusError="0.0" plusError="0.0">2.732459979597479E-4</Numerator>
+        <Numerator minusError="0.0" plusError="0.0">-0.0021399299148470163</Numerator>
+        <Numerator minusError="0.0" plusError="0.0">-0.0013652299530804157</Numerator>
+        <Numerator minusError="0.0" plusError="0.0">0.002180960029363632</Numerator>
+        <Numerator minusError="0.0" plusError="0.0">0.002778500085696578</Numerator>
+        <Numerator minusError="0.0" plusError="0.0">-0.0015684099635109305</Numerator>
+        <Numerator minusError="0.0" plusError="0.0">-0.004278849810361862</Numerator>
+        <Numerator minusError="0.0" plusError="0.0">1.0809700324898586E-4</Numerator>
+        <Numerator minusError="0.0" plusError="0.0">0.005494949873536825</Numerator>
+        <Numerator minusError="0.0" plusError="0.0">0.0022630400490015745</Numerator>
+        <Numerator minusError="0.0" plusError="0.0">-0.005950360093265772</Numerator>
+        <Numerator minusError="0.0" plusError="0.0">-0.00541087007150054</Numerator>
+        <Numerator minusError="0.0" plusError="0.0">0.005135629791766405</Numerator>
+        <Numerator minusError="0.0" plusError="0.0">0.008955069817602634</Numerator>
+        <Numerator minusError="0.0" plusError="0.0">-0.0026013399474322796</Numerator>
+        <Numerator minusError="0.0" plusError="0.0">-0.01226510014384985</Numerator>
+        <Numerator minusError="0.0" plusError="0.0">-0.0019397500436753035</Numerator>
+        <Numerator minusError="0.0" plusError="0.0">0.01447799988090992</Numerator>
+        <Numerator minusError="0.0" plusError="0.0">0.008519680239260197</Numerator>
+        <Numerator minusError="0.0" plusError="0.0">-0.014560099691152573</Numerator>
+        <Numerator minusError="0.0" plusError="0.0">-0.016865199431777</Numerator>
+        <Numerator minusError="0.0" plusError="0.0">0.01134019996970892</Numerator>
+        <Numerator minusError="0.0" plusError="0.0">0.02638380043208599</Numerator>
+        <Numerator minusError="0.0" plusError="0.0">-0.0034461000468581915</Numerator>
+        <Numerator minusError="0.0" plusError="0.0">-0.036223601549863815</Numerator>
+        <Numerator minusError="0.0" plusError="0.0">-0.011102999560534954</Numerator>
+        <Numerator minusError="0.0" plusError="0.0">0.04537789896130562</Numerator>
+        <Numerator minusError="0.0" plusError="0.0">0.036639999598264694</Numerator>
+        <Numerator minusError="0.0" plusError="0.0">-0.05282359942793846</Numerator>
+        <Numerator minusError="0.0" plusError="0.0">-0.08887209743261337</Numerator>
+        <Numerator minusError="0.0" plusError="0.0">0.05768800154328346</Numerator>
+        <Numerator minusError="0.0" plusError="0.0">0.3126339912414551</Numerator>
+        <Numerator minusError="0.0" plusError="0.0">0.4410719871520996</Numerator>
+        <Numerator minusError="0.0" plusError="0.0">0.3126339912414551</Numerator>
+        <Numerator minusError="0.0" plusError="0.0">0.05768800154328346</Numerator>
+        <Numerator minusError="0.0" plusError="0.0">-0.08887209743261337</Numerator>
+        <Numerator minusError="0.0" plusError="0.0">-0.05282359942793846</Numerator>
+        <Numerator minusError="0.0" plusError="0.0">0.036639999598264694</Numerator>
+        <Numerator minusError="0.0" plusError="0.0">0.04537789896130562</Numerator>
+        <Numerator minusError="0.0" plusError="0.0">-0.011102999560534954</Numerator>
+        <Numerator minusError="0.0" plusError="0.0">-0.036223601549863815</Numerator>
+        <Numerator minusError="0.0" plusError="0.0">-0.0034461000468581915</Numerator>
+        <Numerator minusError="0.0" plusError="0.0">0.02638380043208599</Numerator>
+        <Numerator minusError="0.0" plusError="0.0">0.01134019996970892</Numerator>
+        <Numerator minusError="0.0" plusError="0.0">-0.016865199431777</Numerator>
+        <Numerator minusError="0.0" plusError="0.0">-0.014560099691152573</Numerator>
+        <Numerator minusError="0.0" plusError="0.0">0.008519680239260197</Numerator>
+        <Numerator minusError="0.0" plusError="0.0">0.01447799988090992</Numerator>
+        <Numerator minusError="0.0" plusError="0.0">-0.0019397500436753035</Numerator>
+        <Numerator minusError="0.0" plusError="0.0">-0.01226510014384985</Numerator>
+        <Numerator minusError="0.0" plusError="0.0">-0.0026013399474322796</Numerator>
+        <Numerator minusError="0.0" plusError="0.0">0.008955069817602634</Numerator>
+        <Numerator minusError="0.0" plusError="0.0">0.005135629791766405</Numerator>
+        <Numerator minusError="0.0" plusError="0.0">-0.00541087007150054</Numerator>
+        <Numerator minusError="0.0" plusError="0.0">-0.005950360093265772</Numerator>
+        <Numerator minusError="0.0" plusError="0.0">0.0022630400490015745</Numerator>
+        <Numerator minusError="0.0" plusError="0.0">0.005494949873536825</Numerator>
+        <Numerator minusError="0.0" plusError="0.0">1.0809700324898586E-4</Numerator>
+        <Numerator minusError="0.0" plusError="0.0">-0.004278849810361862</Numerator>
+        <Numerator minusError="0.0" plusError="0.0">-0.0015684099635109305</Numerator>
+        <Numerator minusError="0.0" plusError="0.0">0.002778500085696578</Numerator>
+        <Numerator minusError="0.0" plusError="0.0">0.002180960029363632</Numerator>
+        <Numerator minusError="0.0" plusError="0.0">-0.0013652299530804157</Numerator>
+        <Numerator minusError="0.0" plusError="0.0">-0.0021399299148470163</Numerator>
+        <Numerator minusError="0.0" plusError="0.0">2.732459979597479E-4</Numerator>
+        <Numerator minusError="0.0" plusError="0.0">0.0016985300462692976</Numerator>
+        <Numerator minusError="0.0" plusError="0.0">4.0636598714627326E-4</Numerator>
+        <Numerator minusError="0.0" plusError="0.0">-0.0010999899823218584</Numerator>
+        <Numerator minusError="0.0" plusError="0.0">-6.956270080991089E-4</Numerator>
+        <Numerator minusError="0.0" plusError="0.0">5.344810197129846E-4</Numerator>
+        <Numerator minusError="0.0" plusError="0.0">6.926240166649222E-4</Numerator>
+        <Numerator minusError="0.0" plusError="0.0">-1.1410300066927448E-4</Numerator>
+        <Numerator minusError="0.0" plusError="0.0">-5.234709824435413E-4</Numerator>
+        <Numerator minusError="0.0" plusError="0.0">-1.2411100033205003E-4</Numerator>
+        <Numerator minusError="0.0" plusError="0.0">3.1027899240143597E-4</Numerator>
+        <Numerator minusError="0.0" plusError="0.0">2.1219099289737642E-4</Numerator>
+        <Numerator minusError="0.0" plusError="0.0">-1.4513099449686706E-4</Numerator>
+        <Numerator minusError="0.0" plusError="0.0">-2.922629937529564E-4</Numerator>
+        <Numerator minusError="0.0" plusError="0.0">-1.8616700253915042E-4</Numerator>
+        <Numerator minusError="0.0" plusError="0.0">-4.7041998186614364E-5</Numerator>
+      </Coefficients>
+      <Decimation>
+        <InputSampleRate>200.0</InputSampleRate>
+        <Factor>2</Factor>
+        <Offset>0</Offset>
+        <Delay>0.235</Delay>
+        <Correction>0.235</Correction>
+      </Decimation>
+      <StageGain>
+        <Value>1.0</Value>
+        <Frequency>5.0</Frequency>
+      </StageGain>
+
+      </Stage>
+     </Response>
+    </Channel>
+   </Station>
+  </Network>
+ </FDSNStationXML>

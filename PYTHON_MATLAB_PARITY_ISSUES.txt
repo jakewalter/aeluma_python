@@ -1,0 +1,228 @@
+================================================================================
+AELUMA PYTHON vs MATLAB PARITY ANALYSIS
+================================================================================
+
+SUMMARY
+--------------------------------------------------------------------------------
+HIGH priority issues: 4
+MEDIUM priority issues: 4
+LOW priority issues: 2
+
+
+HIGH PRIORITY ISSUES
+================================================================================
+
+1. Triad centroid uses simple arithmetic mean of lon/lat
+   Category: GEOMETRY
+   Location: AELUMA_multiprocessing_driver1.py lines 369-375, 639-640
+
+   Problem:
+      - At high latitudes (Antarctic/Arctic), arithmetic mean of lon/lat is geometrically incorrect
+          - Longitude values near dateline (±180°) cause wraparound issues
+          - For Antarctic data (< -60°), longitude is nearly meaningless near pole
+          - Triangle centroids should use spherical/geodesic geometry
+
+   MATLAB behavior: Unknown - needs verification from MATLAB source
+
+   Recommended fix:
+      Use ECEF (Earth-Centered Earth-Fixed) coordinates:
+          from pyproj import Transformer
+          transformer_to_ecef = Transformer.from_crs("EPSG:4326", "EPSG:4978", always_xy=True)
+          transformer_from_ecef = Transformer.from_crs("EPSG:4978", "EPSG:4326", always_xy=True)
+          
+          x, y, z = transformer_to_ecef.transform(trilons, trilats, [0,0,0])
+          xm, ym, zm = np.mean(x), np.mean(y), np.mean(z)
+          clon[jj], clat[jj], _ = transformer_from_ecef.transform(xm, ym, zm)
+
+   Urgency: Must verify if MATLAB uses same simple mean or proper geodesic calculation
+--------------------------------------------------------------------------------
+
+2. Triad indices written as int32 in Fortran order
+   Category: DATA_IO
+   Location: AELUMA_multiprocessing_driver1.py line 694
+   Status: RESOLVED
+
+   Problem:
+      - FIXED: Now uses int32 instead of float32 (was causing rounding corruption)
+          - FIXED: Now uses Fortran order to match MATLAB column-major layout
+          - Old code used float32 which caused -1, negative indices, duplicates
+
+   MATLAB behavior: MATLAB stores arrays in column-major (Fortran) order
+--------------------------------------------------------------------------------
+
+3. 1-based (MATLAB) vs 0-based (Python) index conversion
+   Category: INDEXING
+   Location: lib/read_rawTriads_simple.py lines 67-71
+
+   Problem:
+      - Detection heuristic may fail if:
+            a) File has mix of 0-based and 1-based indices
+            b) Valid 0-based indices happen to be in range [1, nsta]
+            c) MATLAB file uses 0-based indices (non-standard)
+          - No explicit file format version marker
+
+   MATLAB behavior: MATLAB uses 1-based indexing (arrays start at 1)
+
+   Recommended fix:
+      Add file format version byte to binary format:
+          - Version 1: float32 indices, 1-based (legacy MATLAB)
+          - Version 2: int32 indices, 0-based (new Python)
+          - Version 3: int32 indices, 1-based (new MATLAB-compatible)
+
+   Urgency: CRITICAL - Verify MATLAB indexing convention and add explicit format marker
+--------------------------------------------------------------------------------
+
+4. Inconsistent velocity units throughout codebase
+   Category: UNITS
+   Location: Multiple locations in beamforming and quality cuts
+
+   Problem:
+      From previous debugging:
+          "Data appears to be in m/s (mean=3000 m/s = 3.0 km/s)"
+          But thresholds defined as:
+            velmin = 0.05 (km/s) = 50 m/s
+            velmax = 15.0 (km/s) = 15000 m/s
+
+   MATLAB behavior: Unknown - needs verification
+
+   Recommended fix:
+      1. Audit MATLAB code to determine canonical units
+          2. Add explicit unit conversion at I/O boundaries
+          3. Document units in variable names: velsave_mps or velsave_kmps
+          4. Add unit tests comparing velocity distributions
+
+   Urgency: HIGH - Incorrect units invalidate all velocity-based filtering
+--------------------------------------------------------------------------------
+
+MEDIUM PRIORITY ISSUES
+================================================================================
+
+1. Float modulo for sample rate divisibility check
+   Category: NUMERICAL
+   Location: AELUMA_multiprocessing_driver1.py line 402
+
+   Problem:
+      - Float division and modulo can have precision errors
+          - srate=100.0, fsenv=25.0 → 100.0/25.0 = 4.0, but may be 3.999999 or 4.000001
+          - Leads to false rejections of valid stations
+
+   MATLAB behavior: MATLAB mod() is exact for integers
+
+   Recommended fix:
+      # Use integer check or tolerance
+          if abs((srate / fsenv) - round(srate / fsenv)) > 1e-6:
+              print(f"[WARN] Skipping...")
+              continue
+
+   Urgency: Review MATLAB code to see if it uses integer division or has same issue
+--------------------------------------------------------------------------------
+
+2. Array reshape order must match MATLAB column-major storage
+   Category: DATA_IO
+   Location: lib/read_rawTriads_simple.py
+   Status: CORRECT - Currently using order="F"
+
+   Problem:
+      - Python defaults to C-order (row-major)
+          - MATLAB uses Fortran-order (column-major)
+          - Incorrect order transposes the matrix silently
+
+   MATLAB behavior: MATLAB stores arrays column-major (Fortran order)
+--------------------------------------------------------------------------------
+
+3. Distance calculations at high latitudes
+   Category: GEOMETRY
+   Location: Detection and clustering algorithms
+
+   Problem:
+      - Simple lat/lon differences don't work near poles
+          - 1 degree longitude at -89°S is ~2 km, at equator ~111 km
+          - Affects clustering, grid search, straggler removal
+
+   Urgency: Verify MATLAB implementation for Antarctic data
+--------------------------------------------------------------------------------
+
+4. Epoch calculation differences
+   Category: TIME
+   Location: lib/epoch.py and time conversions
+
+   Problem:
+      - Python may use different epoch (1970-01-01) than MATLAB
+          - Leap seconds handling
+          - UTC vs local time
+
+   Urgency: MEDIUM - Affects event timing and ID generation
+--------------------------------------------------------------------------------
+
+LOW PRIORITY ISSUES
+================================================================================
+
+1. np.min/max/mean crash on empty arrays
+   Category: ROBUSTNESS
+   Location: lib/read_rawTriads_simple.py lines 126-147
+   Status: PARTIALLY FIXED
+
+   Problem:
+      Still uses np.min instead of np.nanmin - will fail on all-NaN arrays
+
+   Recommended fix:
+      Use safe wrapper:
+          def safe_stats(arr):
+              if arr.size == 0:
+                  return "EMPTY"
+              try:
+                  return f"min={np.nanmin(arr):.3f}, max={np.nanmax(arr):.3f}"
+              except ValueError:
+                  return "ALL NaN"
+
+   Urgency: LOW - Annoying but not critical
+--------------------------------------------------------------------------------
+
+2. South Polar Stereographic projection artifacts
+   Category: VISUALIZATION
+   Location: AELUMA_multiprocessing_driver1.py plotting section
+   Status: Cosmetic issue - does not affect calculations
+
+   Problem:
+      - Centroids plotted using PlateCarree transform on StereoProject axes
+          - May cause visual distortion or misplacement
+          - Geodesic paths may wrap incorrectly around pole
+
+   Urgency: LOW
+--------------------------------------------------------------------------------
+
+
+IMMEDIATE ACTION ITEMS
+================================================================================
+
+1. OBTAIN MATLAB SOURCE CODE
+   - Get MATLAB files from /Users/jwalter/seis/AELUMA_public_2.0/
+   - Focus on: main driver, maketriads, beamforming, grid search functions
+   
+2. RUN MATLAB BASELINE
+   - Process same date (20131007) with same parameters (seismicflag=1)
+   - Export key arrays to .mat file:
+     save('matlab_baseline_20131007.mat', 'indtri', 'clon', 'clat', 'velsave', ...
+          'xcsave', 'stalats', 'stalons', 'ntri', 'nsta')
+   
+3. RUN PYTHON VERSION
+   - Process 20131007 with --seismicflag 1 --overwrite
+   - Generates triadsraw_20131007_flag1.out
+   
+4. COMPARE OUTPUTS
+   - python scripts/compare_matlab_python.py matlab_baseline_20131007.mat \
+           20131007/triadsraw_20131007_flag1.out
+   
+5. VERIFY SPECIFIC ALGORITHMS
+   - Triad centroid calculation (arithmetic vs geodesic)
+   - Velocity units (km/s vs m/s throughout pipeline)
+   - Index base (0 vs 1)
+   - Array storage order (C vs Fortran)
+   - Sample rate divisibility check
+   - Distance calculations for clustering
+   
+6. FIX CONFIRMED ISSUES
+   - Apply fixes based on MATLAB reference
+   - Add unit tests for critical calculations
+   - Document any intentional differences
+    

@@ -1,0 +1,1 @@
+        ID  Year Jday   HH   MM   SS     Lat      Lon   EMinAx  EMajAx  ElAngl   Azfit   Vslow  nTri  nSta  minR(km)  Azmths gridFit

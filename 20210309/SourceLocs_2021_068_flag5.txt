@@ -1,0 +1,2 @@
+        ID  Year Jday   HH   MM   SS     Lat      Lon   EMinAx  EMajAx  ElAngl   Azfit   Vslow  nTri  nSta  minR(km)  Azmths gridFit
+1615302638  2021   68   15   10   38   -74.06  -101.38  35.968 172.275    3.46   14.39 -0.0218  1333     6    281.42    14.5    1
