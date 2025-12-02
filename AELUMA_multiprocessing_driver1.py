@@ -267,6 +267,15 @@ def run_aeluma_for_date(year, month, day, data_folder, project_folder, seismicfl
         twin = 480  # 8 minutes (longer window for permissive detection)
         snrcut = 0  # No minimum SNR
         Tcons = 30   # More permissive consistency limit
+    elif seismicflag == 6:  # Distant source detection (400-500 km range)
+        flo = 1.0
+        fhi = 4.0
+        fsmin = 10   # Standard seismic sample rates
+        fsmax = 200
+        fsenv = 5    # 5 samples per second
+        twin = 300   # 5 minutes to capture 500 km travel time at 3 km/s
+        snrcut = 1.4 # Slightly lower for distant/attenuated signals
+        Tcons = 30   # Increased for distant sources
     else:  # Infrasound detection (seismicflag == 0)
         flo = 0.5
         fhi = 4.0
@@ -280,8 +289,8 @@ def run_aeluma_for_date(year, month, day, data_folder, project_folder, seismicfl
     # Common parameters - adjust rmin based on seismicflag
     tstep = twin / 2
     rtmx = 1000
-    if seismicflag == 5:
-        rmin = 5  # Use 5 km minimum to avoid degenerate triads
+    if seismicflag == 5 or seismicflag == 6:
+        rmin = 5  # Use 5 km minimum to allow triads from closely-spaced stations
     else:
         rmin = 20  # Standard minimum distance
     minang = 15
@@ -295,6 +304,9 @@ def run_aeluma_for_date(year, month, day, data_folder, project_folder, seismicfl
     elif seismicflag == 5:
         tsta = 3      # Slightly longer STA for stability
         tlta = 90     # Slightly longer LTA for stability
+    elif seismicflag == 6:
+        tsta = 5      # STA for distant source detection
+        tlta = 150    # LTA for distant source detection
     else:
         tsta = 8      # For infrasound (not used for surface waves)
         tlta = 1200   # For infrasound (not used for surface waves)
@@ -538,6 +550,26 @@ def run_aeluma_for_date(year, month, day, data_folder, project_folder, seismicfl
                 print(f"[DEBUG]   STA window: {tsta}s, LTA window: {tlta}s")
                 print(f"[DEBUG]   Frequency band: {flo}-{fhi} Hz")
                 print(f"[DEBUG]   Hilbert envelope range: [{np.min(hilbdata):.3f}, {np.max(hilbdata):.3f}]")
+                
+            elif seismicflag == 6:  # Distant source detection - use envelopes like seismic
+                from scipy.signal import hilbert
+                from lib.smooth import smooth
+                
+                srated = srate / ndec
+                dum = np.imag(hilbert(fdatdec))
+                hilbdata = np.sqrt(fdatdec * fdatdec + dum * dum)
+                
+                # STA/LTA processing for distant sources
+                datsta = smooth(hilbdata, int(round(tsta * srated)))
+                datlta = smooth(datsta[::int(ndec2)], int(round(tlta * srated / ndec2)))
+                datarat = datsta[::int(ndec2)] / (datlta + 1e-10)  # Avoid division by zero
+                
+                # Debug output for distant source processing
+                print(f"[DEBUG] Station {station_code} distant source processing:")
+                print(f"[DEBUG]   Sample rate: {srate}, decimated rate: {srated}")
+                print(f"[DEBUG]   STA window: {tsta}s, LTA window: {tlta}s")
+                print(f"[DEBUG]   Frequency band: {flo}-{fhi} Hz")
+                print(f"[DEBUG]   Hilbert envelope range: [{np.min(hilbdata):.3f}, {np.max(hilbdata):.3f}]")
                 print(f"[DEBUG]   STA/LTA ratio range: [{np.min(datarat):.3f}, {np.max(datarat):.3f}]")
                 
             else:  # Surface waves or infrasound - use waveforms directly
@@ -570,15 +602,15 @@ def run_aeluma_for_date(year, month, day, data_folder, project_folder, seismicfl
         
         # For seismic detection, the STA/LTA ratios may be much lower than expected
         # Adjust SNR cutoff for seismic detection
-        if seismicflag == 1 or seismicflag == 5:
+        if seismicflag == 1 or seismicflag == 5 or seismicflag == 6:
             # For STA/LTA ratios, typical detection thresholds are much lower
             stations_above_threshold = np.sum(max_vals > snrcut)
             print(f"[DEBUG]   Stations above SNR threshold {snrcut}: {stations_above_threshold}/{jstat}")
             
             if stations_above_threshold < 3:
-                # Lower the SNR cutoff for seismic/short-distance detection
+                # Lower the SNR cutoff for seismic/short-distance/distant detection
                 adjusted_snrcut = np.percentile(max_vals, 70)  # Use 70th percentile
-                print(f"[DEBUG]   Adjusting SNR cutoff from {snrcut} to {adjusted_snrcut:.3f} for seismic/short-distance detection")
+                print(f"[DEBUG]   Adjusting SNR cutoff from {snrcut} to {adjusted_snrcut:.3f} for seismic/distant detection")
                 snrcut = max(0.1, adjusted_snrcut)  # Ensure it's not too low
     
     # Apply SNR cutoff
@@ -661,7 +693,7 @@ def run_aeluma_for_date(year, month, day, data_folder, project_folder, seismicfl
             sloc = np.column_stack([trilons, trilats])
             
             # Determine ifenv based on seismicflag
-            ifenv_triad = 1 if seismicflag == 1 or seismicflag == 5 else 0
+            ifenv_triad = 1 if seismicflag == 1 or seismicflag == 5 or seismicflag == 6 else 0
             
             # Perform beamforming
             plvec, azvec, xcor, fitvec, ttvec, ampvec = triad_taup(
@@ -1268,8 +1300,8 @@ def main():
     
     # Add command line argument parsing
     parser = argparse.ArgumentParser(description='AELUMA Multiprocessing Driver 1 - Detection Generation')
-    parser.add_argument('--seismicflag', type=int, default=1, choices=[0, 1, 3, 4, 5],
-                       help='Detection type flag: 0=infrasound, 1=seismic, 3=surface wave, 4=surface wave (AELUMA_driver1 params), 5=short-distance high-frequency')
+    parser.add_argument('--seismicflag', type=int, default=1, choices=[0, 1, 3, 4, 5, 6],
+                       help='Detection type flag: 0=infrasound, 1=seismic, 3=surface wave, 4=surface wave (AELUMA_driver1 params), 5=short-distance high-frequency, 6=distant source (400-500km)')
     parser.add_argument('--project_folder', type=str, default='/Users/jwalter/python',
                        help='Project folder containing date directories')
     parser.add_argument('--max_workers', type=int, default=None,
