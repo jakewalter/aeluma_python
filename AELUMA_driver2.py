@@ -856,11 +856,12 @@ if ifregion2:
     estlon_grid = np.ceil(estlon * coarsegrid) / coarsegrid
 else:
     # Define region based on detection locations
+    # Extended padding (6°/8°) to allow detection of sources beyond 600 km
     if ndetect > 0:
-         sthlat_grid = np.floor(np.min(trilat) * coarsegrid) / coarsegrid - 3.0
-         nthlat_grid = np.ceil(np.max(trilat) * coarsegrid) / coarsegrid + 3.0
-         wstlon_grid = np.floor(np.min(trilon) * coarsegrid) / coarsegrid - 5.0
-         estlon_grid = np.ceil(np.max(trilon) * coarsegrid) / coarsegrid + 5.0
+         sthlat_grid = np.floor(np.min(trilat) * coarsegrid) / coarsegrid - 6.0
+         nthlat_grid = np.ceil(np.max(trilat) * coarsegrid) / coarsegrid + 6.0
+         wstlon_grid = np.floor(np.min(trilon) * coarsegrid) / coarsegrid - 8.0
+         estlon_grid = np.ceil(np.max(trilon) * coarsegrid) / coarsegrid + 8.0
     else:
          # Handle case with no detections if needed, though previous checks should prevent this
          sthlat_grid, nthlat_grid, wstlon_grid, estlon_grid = 30, 50, -110, -90 # Default fallback

@@ -779,11 +779,12 @@ def process_single_day_full(args):
         logger.info(f"{folder_name}: Starting clustering analysis...")
         
         # Set up grid search region
+        # Extended padding (6°/8°) to allow detection of sources beyond 600 km
         grid_step = 1.0 / coarsegrid
-        sthlat_grid = np.floor(np.min(trilat) * coarsegrid) / coarsegrid - 3.0
-        nthlat_grid = np.ceil(np.max(trilat) * coarsegrid) / coarsegrid + 3.0
-        wstlon_grid = np.floor(np.min(trilon) * coarsegrid) / coarsegrid - 5.0
-        estlon_grid = np.ceil(np.max(trilon) * coarsegrid) / coarsegrid + 5.0
+        sthlat_grid = np.floor(np.min(trilat) * coarsegrid) / coarsegrid - 6.0
+        nthlat_grid = np.ceil(np.max(trilat) * coarsegrid) / coarsegrid + 6.0
+        wstlon_grid = np.floor(np.min(trilon) * coarsegrid) / coarsegrid - 8.0
+        estlon_grid = np.ceil(np.max(trilon) * coarsegrid) / coarsegrid + 8.0
         testlat_vec = np.arange(sthlat_grid, nthlat_grid + grid_step/2, grid_step)
         testlon_vec = np.arange(wstlon_grid, estlon_grid + grid_step/2, grid_step)
         logger.info(f"{folder_name}: Grid search region: lat {sthlat_grid:.1f} to {nthlat_grid:.1f}, lon {wstlon_grid:.1f} to {estlon_grid:.1f}")
