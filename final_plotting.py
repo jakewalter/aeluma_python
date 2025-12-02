@@ -406,11 +406,20 @@ def plot_map(stations, sources, seismicflag, project_folder, no_stations=False, 
                 import matplotlib.cm as cm
                 import matplotlib.colors as mcolors
                 cmap = cm.get_cmap('viridis')
-                # Use only valid nTri for normalization
-                vmin = np.min(ntri_values[valid_ntri_mask])
-                vmax = np.max(ntri_values[valid_ntri_mask])
+                # Use percentile-based range to handle outliers
+                valid_ntri = ntri_values[valid_ntri_mask]
+                median_ntri = np.median(valid_ntri)
+                p5 = np.percentile(valid_ntri, 5)
+                p95 = np.percentile(valid_ntri, 95)
+                # Extend slightly beyond percentiles for visual range
+                vmin = max(1, p5)  # At least 1 triad
+                vmax = p95
+                # If range is too narrow, use min/max instead
+                if vmax <= vmin:
+                    vmin = np.min(valid_ntri)
+                    vmax = np.max(valid_ntri)
                 normalize = mcolors.Normalize(vmin=vmin, vmax=vmax)
-                print(f"[DEBUG] Plotting {valid_sources.shape[0]} sources colored by nTri (range: {vmin:.0f}-{vmax:.0f}).")
+                print(f"[DEBUG] Plotting {valid_sources.shape[0]} sources colored by nTri (median: {median_ntri:.0f}, colorbar range: {vmin:.0f}-{vmax:.0f}, actual range: {np.min(valid_ntri):.0f}-{np.max(valid_ntri):.0f}).")
                 scatter = ax.scatter(valid_sources[:, 1], valid_sources[:, 0], 
                                c=ntri_values, cmap=cmap, norm=normalize,
                                marker='o', s=source_dot_size, 
@@ -894,7 +903,9 @@ def main():
                             shutil.copyfile(base_map, preserved)
                             print(f"Preserved base map as {preserved}")
                         # Now plot filtered sources into the standard filename (overwrites), then move to a clear name
-                        plot_map(stations, filtered[:, :6], args.seismicflag, args.project_folder, no_stations=args.no_stations, source_dot_size=args.source_dot_size, include_zero_vslow=False, color_by_ntri=args.color_by_ntri)
+                        # Pass full filtered array (or at least 7 columns) to include nTri for color_by_ntri
+                        filtered_for_plot = filtered if filtered.shape[1] >= 7 else filtered[:, :6]
+                        plot_map(stations, filtered_for_plot, args.seismicflag, args.project_folder, no_stations=args.no_stations, source_dot_size=args.source_dot_size, include_zero_vslow=False, color_by_ntri=args.color_by_ntri)
                         filtered_name = os.path.join(args.project_folder, f'antarctic_aggregated_map_flag{args.seismicflag}_vslowfiltered.png')
                         if os.path.exists(base_map):
                             shutil.move(base_map, filtered_name)
