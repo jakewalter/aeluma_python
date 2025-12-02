@@ -108,6 +108,26 @@ elif seismicflag == 3:  # SURFACE WAVE DETECTION
     twin = 480  # 8 minutes (nearly enough samples/window)
     Tcons = 30
 
+elif seismicflag == 6:  # DISTANT SOURCE DETECTION (400-500 km range)
+    flo = 1.0
+    fhi = 4.0
+    fband = [flo, fhi]
+    
+    # Form envelopes from the data
+    ifenv = 1
+    tsta = 5
+    tlta = 150
+    
+    # Envelope sampling rate
+    fsenv = 5
+    
+    # Time window length for beam-forming (increased for distant sources)
+    twin = 300  # 5 minutes to capture 500 km travel time at 3 km/s
+    snrcut = 1.4  # Slightly lower for distant/attenuated signals
+    
+    # Consistency limit (increased for distant sources)
+    Tcons = 30
+
 else:  # PARAMETERS FOR INFRASOUND SOURCE DETECTION
     flo = 0.5
     fhi = 4.0

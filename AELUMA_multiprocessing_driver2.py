@@ -610,6 +610,24 @@ def process_single_day_full(args):
         hr1 = 0.0
         hr2 = 24.0
         fcut = 0              # No frequency cut
+    elif seismicflag == 6:  # Distant source detection (400-500 km range)
+        xccut = 0.3           # Cross-correlation quality threshold
+        conscut = 10          # Consistency requirement
+        velmin = 1.5          # Minimum velocity 1.5 km/s (exclude noise)
+        velmax = 8.0          # Maximum velocity 8 km/s (P-wave limit)
+        abeamcut = 2          # Beam quality cut
+        celermin = 1.5        # Minimum group velocity (surface waves)
+        celermax = 7.0        # Maximum group velocity (body waves)
+        tdiffcut = 60         # Time difference for duplicate detection (s)
+        mincluster = 4        # Require at least 4 triads for quality
+        XA = 0                # Minimum cluster radius (km)
+        XB = 1000             # Maximum cluster radius (km)
+        Afit = 45             # Azimuth fit window (deg) - increased for distant sources
+        tincoarse = 120       # Coarse time window (s)
+        coarsegrid = 1        # Fine grid (1 degree)
+        hr1 = 0.0
+        hr2 = 24.0
+        fcut = 0              # No frequency cut
     else:  # Infrasound source detection (seismicflag == 0)
         xccut = 0.5
         conscut = 50
