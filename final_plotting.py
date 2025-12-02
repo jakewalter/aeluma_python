@@ -302,8 +302,11 @@ def create_projection(avg_lat):
 
 
 
-def plot_map(stations, sources, seismicflag, project_folder, no_stations=False, source_dot_size=20, include_zero_vslow=False):
-    """Creates and saves a map of all stations, sources, and error ellipses."""
+def plot_map(stations, sources, seismicflag, project_folder, no_stations=False, source_dot_size=20, include_zero_vslow=False, color_by_ntri=False):
+    """Creates and saves a map of all stations, sources, and error ellipses.
+    
+    If color_by_ntri is True, source points will be colored by their nTri value.
+    """
     if sources.size == 0:
         print(f"No source locations found for seismicflag {seismicflag}. Cannot generate plot.")
         return
@@ -392,13 +395,43 @@ def plot_map(stations, sources, seismicflag, project_folder, no_stations=False, 
         source_count += 1
     print(f"[DEBUG] Valid sources for plotting: {len(valid_sources)}")
     valid_sources = np.array(valid_sources)
+    cbar = None  # Will be set if color_by_ntri is enabled
     if valid_sources.size > 0:
-        print(f"[DEBUG] Plotting {valid_sources.shape[0]} sources as black circles.")
-        # Plot source locations as black circles (smaller if requested)
-        scatter = ax.scatter(valid_sources[:, 1], valid_sources[:, 0], 
-                           c='black', marker='o', s=source_dot_size, 
-                           transform=ccrs.PlateCarree(), 
-                           zorder=6, edgecolors='white', linewidth=0.5)
+        # Check if we should color by nTri
+        if color_by_ntri and valid_sources.shape[1] >= 7:
+            ntri_values = valid_sources[:, 6]
+            # Filter out invalid nTri values (e.g., -1 placeholders)
+            valid_ntri_mask = ntri_values >= 0
+            if np.any(valid_ntri_mask):
+                import matplotlib.cm as cm
+                import matplotlib.colors as mcolors
+                cmap = cm.get_cmap('viridis')
+                # Use only valid nTri for normalization
+                vmin = np.min(ntri_values[valid_ntri_mask])
+                vmax = np.max(ntri_values[valid_ntri_mask])
+                normalize = mcolors.Normalize(vmin=vmin, vmax=vmax)
+                print(f"[DEBUG] Plotting {valid_sources.shape[0]} sources colored by nTri (range: {vmin:.0f}-{vmax:.0f}).")
+                scatter = ax.scatter(valid_sources[:, 1], valid_sources[:, 0], 
+                               c=ntri_values, cmap=cmap, norm=normalize,
+                               marker='o', s=source_dot_size, 
+                               transform=ccrs.PlateCarree(), 
+                               zorder=6, edgecolors='white', linewidth=0.5)
+                cbar = plt.colorbar(scatter, ax=ax, shrink=0.7, pad=0.02)
+                cbar.set_label('nTri (number of triads)', fontsize=10)
+            else:
+                print(f"[DEBUG] No valid nTri values found; falling back to black dots.")
+                scatter = ax.scatter(valid_sources[:, 1], valid_sources[:, 0], 
+                               c='black', marker='o', s=source_dot_size, 
+                               transform=ccrs.PlateCarree(), 
+                               zorder=6, edgecolors='white', linewidth=0.5)
+        else:
+            if color_by_ntri:
+                print(f"[DEBUG] color_by_ntri requested but nTri column not available (shape: {valid_sources.shape}); using black dots.")
+            print(f"[DEBUG] Plotting {valid_sources.shape[0]} sources as black circles.")
+            scatter = ax.scatter(valid_sources[:, 1], valid_sources[:, 0], 
+                               c='black', marker='o', s=source_dot_size, 
+                               transform=ccrs.PlateCarree(), 
+                               zorder=6, edgecolors='white', linewidth=0.5)
         # Plot error ellipses
         for src in valid_sources:
             lat, lon, min_ax, maj_ax, ang, vslow = src[:6]
@@ -429,8 +462,12 @@ def plot_map(stations, sources, seismicflag, project_folder, no_stations=False, 
         legend_elements.append(plt.scatter([], [], c='black', marker='^', s=40, 
                                          label=f'Stations ({len(stations)})'))
     if source_count > 0:
-        legend_elements.append(plt.scatter([], [], c='black', marker='o', s=source_dot_size, 
-                                         label=f'Sources ({source_count})'))
+        # For color_by_ntri mode, note the colorbar explains the colors
+        source_label = f'Sources ({source_count})'
+        if color_by_ntri and valid_sources is not None and valid_sources.shape[1] >= 7:
+            source_label += ' - colored by nTri'
+        legend_elements.append(plt.scatter([], [], c='gray', marker='o', s=source_dot_size, 
+                                         label=source_label))
     if ellipse_count > 0:
         legend_elements.append(plt.Rectangle((0,0),1,1, facecolor='orange', alpha=0.2, 
                                            edgecolor='darkorange', 
@@ -674,6 +711,7 @@ def main():
     parser.add_argument('--no_stations', action='store_true', help='Do not plot stations on the map.')
     parser.add_argument('--plot_include_zero_vslow', action='store_true', help='Include events with vslow <= 0 in the plotted map (they are marked as red X).')
     parser.add_argument('--source_dot_size', type=int, default=20, help='Dot size for source locations (default: 20).')
+    parser.add_argument('--color_by_ntri', action='store_true', help='Color source scatter points by nTri value (requires nTri column in data).')
     parser.add_argument('--plot_filtered_map', action='store_true', help='Also generate a map for the filtered aggregated CSV (after quality and vslow filters).')
     args = parser.parse_args()
 
@@ -706,7 +744,7 @@ def main():
         day_folders = get_day_folders(args.project_folder)
         sources = read_source_locations(day_folders, args.seismicflag)
 
-    plot_map(stations, sources, args.seismicflag, args.project_folder, no_stations=args.no_stations, source_dot_size=args.source_dot_size, include_zero_vslow=args.plot_include_zero_vslow)
+    plot_map(stations, sources, args.seismicflag, args.project_folder, no_stations=args.no_stations, source_dot_size=args.source_dot_size, include_zero_vslow=args.plot_include_zero_vslow, color_by_ntri=args.color_by_ntri)
 
     # --- New behavior: write aggregated CSVs for sources so user can inspect combined locations ---
     try:
@@ -856,7 +894,7 @@ def main():
                             shutil.copyfile(base_map, preserved)
                             print(f"Preserved base map as {preserved}")
                         # Now plot filtered sources into the standard filename (overwrites), then move to a clear name
-                        plot_map(stations, filtered[:, :6], args.seismicflag, args.project_folder, no_stations=args.no_stations, source_dot_size=args.source_dot_size, include_zero_vslow=False)
+                        plot_map(stations, filtered[:, :6], args.seismicflag, args.project_folder, no_stations=args.no_stations, source_dot_size=args.source_dot_size, include_zero_vslow=False, color_by_ntri=args.color_by_ntri)
                         filtered_name = os.path.join(args.project_folder, f'antarctic_aggregated_map_flag{args.seismicflag}_vslowfiltered.png')
                         if os.path.exists(base_map):
                             shutil.move(base_map, filtered_name)
