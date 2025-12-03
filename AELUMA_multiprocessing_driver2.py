@@ -796,13 +796,24 @@ def process_single_day_full(args):
         # STEP 3: Clustering
         logger.info(f"{folder_name}: Starting clustering analysis...")
         
-        # Set up grid search region
-        # Extended padding (6°/8°) to allow detection of sources beyond 600 km
+        # Set up grid search region with seismicflag-specific padding
+        # For distant source detection (flag 6), use much larger search area
         grid_step = 1.0 / coarsegrid
-        sthlat_grid = np.floor(np.min(trilat) * coarsegrid) / coarsegrid - 6.0
-        nthlat_grid = np.ceil(np.max(trilat) * coarsegrid) / coarsegrid + 6.0
-        wstlon_grid = np.floor(np.min(trilon) * coarsegrid) / coarsegrid - 8.0
-        estlon_grid = np.ceil(np.max(trilon) * coarsegrid) / coarsegrid + 8.0
+        if seismicflag == 6:
+            # Flag 6: Distant source detection (400-500+ km range)
+            # At Antarctic latitudes (~77°S), 1° lat ≈ 111 km, 1° lon ≈ 25 km
+            # For 600 km range: need ~6° lat padding, ~25° lon padding
+            lat_pad = 8.0   # degrees latitude padding
+            lon_pad = 30.0  # degrees longitude padding (larger due to polar convergence)
+        else:
+            # Standard padding for other flags
+            lat_pad = 6.0
+            lon_pad = 8.0
+        
+        sthlat_grid = np.floor(np.min(trilat) * coarsegrid) / coarsegrid - lat_pad
+        nthlat_grid = np.ceil(np.max(trilat) * coarsegrid) / coarsegrid + lat_pad
+        wstlon_grid = np.floor(np.min(trilon) * coarsegrid) / coarsegrid - lon_pad
+        estlon_grid = np.ceil(np.max(trilon) * coarsegrid) / coarsegrid + lon_pad
         testlat_vec = np.arange(sthlat_grid, nthlat_grid + grid_step/2, grid_step)
         testlon_vec = np.arange(wstlon_grid, estlon_grid + grid_step/2, grid_step)
         logger.info(f"{folder_name}: Grid search region: lat {sthlat_grid:.1f} to {nthlat_grid:.1f}, lon {wstlon_grid:.1f} to {estlon_grid:.1f}")
