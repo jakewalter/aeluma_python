@@ -358,7 +358,8 @@ def read_rawTriads(fid, xccut, fcut, Tconscut, vphmin, vphmax, Afit, hr1, hr2):
                 vel_range_ok = vel_finite_ok and vel_val >= vphmin and vel_val <= vphmax and vel_val != veldefault
                 az_ok = az_val != azdefault
                 rms_finite_ok = np.isfinite(rms_val)
-                rms_threshold_ok = rms_finite_ok and rms_val <= Tconscut
+                # Tconscut=0 means "no threshold" (accept all), not "must be <= 0"
+                rms_threshold_ok = rms_finite_ok and (Tconscut == 0 or rms_val <= Tconscut)
                 time_ok = time_val >= hr1 and time_val <= hr2
                 
                 # Track failures
