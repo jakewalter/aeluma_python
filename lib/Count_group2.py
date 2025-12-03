@@ -65,8 +65,9 @@ def Count_group2(trilat, trilon, azmth, ttsig, testlat, testlon, ntriad, Afit, m
             # remain numerically predictable.
             safe_kmdist = np.where(kmdist == 0, 1e-6, kmdist)
             jj = np.where((misfit <= (Afit + dazmth / safe_kmdist)) & (kmdist < XB))[0]
-            if seismicflag == 5:
-                print(f"[DEBUG] Grid point ({ilon},{ilat}): seismicflag=5, skipping kmdist > XA check, jj.size={len(jj)}")
+            if seismicflag in (5, 6):
+                # Flags 5 and 6 are permissive modes that skip the XA distance check
+                pass  # Skip the kmdist > XA check
             else:
                 if len(jj) == 0 or np.min(kmdist[jj]) > XA:
                     # Disable debug: Grid point disabling due to kmdist > XA or no jj
@@ -91,7 +92,8 @@ def Count_group2(trilat, trilon, azmth, ttsig, testlat, testlon, ntriad, Afit, m
             for kk in range(ntwin):
                 t1 = twindo[kk]
                 iclx = np.where((ttA - t1 >= tmin) & (ttA - t1 <= tmax))[0]
-                if seismicflag == 5:
+                if seismicflag in (5, 6):
+                    # Flags 5 and 6 are permissive modes that skip the XA distance check
                     ntime[kk] = len(iclx)
                 else:
                     if len(iclx) == 0 or np.min(kmA[iclx]) > XA:
