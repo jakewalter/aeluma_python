@@ -1314,8 +1314,8 @@ def main():
     
     # Add command line argument parsing
     parser = argparse.ArgumentParser(description='AELUMA Multiprocessing Driver 2 - Complete Analysis')
-    parser.add_argument('--seismicflag', type=int, default=1, choices=[0, 1, 3, 4, 5],
-                       help='Detection type flag: 0=infrasound, 1=seismic, 3=surface wave, 4=surface wave (AELUMA_driver1 params), 5=short-distance high-frequency')
+    parser.add_argument('--seismicflag', type=int, default=1, choices=[0, 1, 3, 4, 5, 6],
+                       help='Detection type flag: 0=infrasound, 1=seismic, 3=surface wave, 4=surface wave (AELUMA_driver1 params), 5=short-distance high-frequency, 6=distant source detection (400-500km)')
     parser.add_argument('--project_folder', type=str, default='/Users/jwalter/python',
                        help='Project folder containing date directories')
     parser.add_argument('--makeplots', action='store_true',
