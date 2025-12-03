@@ -118,6 +118,10 @@ def read_source_locations(day_folders, seismicflag):
                     try:
                         # Try to read with gridFit column (20)
                         tmp = np.loadtxt(source_file, skiprows=1, usecols=(5, 6, 7, 8, 9, 11, idx, 20), ndmin=2)
+                        if tmp.ndim == 1:
+                            tmp = tmp.reshape(1, -1)
+                        if tmp.shape[1] < 7:
+                            continue
                         # sanity-check: nTri column should be integer-like for most rows
                         ntri_col = tmp[:, 6]
                         finite = np.isfinite(ntri_col)
@@ -135,6 +139,10 @@ def read_source_locations(day_folders, seismicflag):
                         # gridFit column might not exist, try without it
                         try:
                             tmp = np.loadtxt(source_file, skiprows=1, usecols=(5, 6, 7, 8, 9, 11, idx), ndmin=2)
+                            if tmp.ndim == 1:
+                                tmp = tmp.reshape(1, -1)
+                            if tmp.shape[1] < 7:
+                                continue
                             ntri_col = tmp[:, 6]
                             finite = np.isfinite(ntri_col)
                             if finite.sum() == 0:
@@ -148,15 +156,17 @@ def read_source_locations(day_folders, seismicflag):
                                 data = np.hstack((tmp, np.zeros((tmp.shape[0], 1))))
                                 print(f"[DEBUG] Read {data.shape[0]} sources (nTri at col {idx}, no gridFit) from {source_file}")
                                 break
-                        except ValueError:
+                        except (ValueError, IndexError):
                             continue
 
                 if data is None:
                     # Fallback: older/simple layout without nTri or gridFit
                     try:
-                        data = np.loadtxt(source_file, skiprows=1, usecols=(5, 6, 7, 8, 9, 11), ndmin=2)
+                        tmp = np.loadtxt(source_file, skiprows=1, usecols=(5, 6, 7, 8, 9, 11), ndmin=2)
+                        if tmp.ndim == 1:
+                            tmp = tmp.reshape(1, -1)
                         # Add nTri=-1 and gridFit=0 columns
-                        data = np.hstack((data, np.full((data.shape[0], 1), -1.0), np.zeros((data.shape[0], 1))))
+                        data = np.hstack((tmp, np.full((tmp.shape[0], 1), -1.0), np.zeros((tmp.shape[0], 1))))
                         print(f"[DEBUG] Read {data.shape[0]} sources (no nTri, no gridFit) from {source_file}")
                     except ValueError:
                         raise
