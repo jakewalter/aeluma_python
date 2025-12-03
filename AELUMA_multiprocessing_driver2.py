@@ -745,8 +745,8 @@ def process_single_day_full(args):
 
         logger.info(f"{folder_name}: Initial detections: {ndetect}")
         
-        # STEP 2: Remove stragglers (skip for surface waves and seismicflag=5)
-        if seismicflag == 3 or seismicflag == 4 or seismicflag == 5:
+        # STEP 2: Remove stragglers (skip for surface waves and permissive modes - flags 5 & 6)
+        if seismicflag == 3 or seismicflag == 4 or seismicflag == 5 or seismicflag == 6:
             logger.info(f"{folder_name}: Skipping straggler removal for surface wave or maximally permissive detection...")
             active_indices = np.arange(ndetect)
             # No removal for seismicflag=5
@@ -1044,7 +1044,7 @@ def process_single_day_full(args):
                     # expected and we still want to keep the coarse location
                     # as an event.
                     if vslow == 0.0:
-                        if seismicflag == 5:
+                        if seismicflag == 5 or seismicflag == 6:
                             logger.info(f"{folder_name}: Keeping cluster {mm+1} despite vslow=0.0 (seismicflag=5)")
                             # continue processing and write the event; vslow will
                             # remain 0.0 which is a valid marker for degenerate fit
