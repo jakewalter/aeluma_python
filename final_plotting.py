@@ -703,7 +703,7 @@ def main():
 
     parser = argparse.ArgumentParser(description="Generate an aggregated plot of source and station locations for a given seismicflag, or plot stations from a StationXML file.")
     parser.add_argument('--project_folder', type=str, required=True, help='Path to the project data folder.')
-    parser.add_argument('--seismicflag', type=int, required=True, choices=[0, 1, 3, 4, 5], help='Seismic flag to process.')
+    parser.add_argument('--seismicflag', type=int, required=True, choices=[0, 1, 3, 4, 5, 6], help='Seismic flag to process.')
     parser.add_argument('--plot_coarse', action='store_true', help='Also generate a map of coarse locations (no stations).')
     parser.add_argument('--stationxml', type=str, default=None, help='Path to the StationXML file. If provided, plot stations from this file instead of text files.')
     parser.add_argument('--output_png', type=str, default='stationxml_map.png', help='Output PNG filename for StationXML plot.')
