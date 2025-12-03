@@ -224,12 +224,15 @@ def read_coarse_locations(day_folders, seismicflag):
     return np.array(coarse_sources) if coarse_sources else np.empty((0, 7))
 
 
-def compute_event_quality(event_row, min_ntri=3, exclude_zero_vslow=True, max_emaj_km=200.0, max_emaj_ratio=6.0, exclude_grid_edge=False):
+def compute_event_quality(event_row, min_ntri=3, exclude_zero_vslow=True, max_emaj_km=200.0, max_emaj_ratio=6.0, exclude_grid_edge=False, max_distance_km=None, array_center=None):
     """Return a tuple (pass_bool, flags_list) describing quality checks for a single event.
 
     event_row must be array-like with columns: lat, lon, emin_ax, emaj_ax, el_ang, vslow, nTri, gridFit
     (nTri may be -1 if unavailable, gridFit=1 means solution hit grid edge).
-    Flags include: 'ZERO_VSLOW', 'LOW_NTRI', 'LARGE_EMAJ', 'EMAJ_RATIO', 'BAD_COORDS', 'GRID_EDGE'
+    Flags include: 'ZERO_VSLOW', 'LOW_NTRI', 'LARGE_EMAJ', 'EMAJ_RATIO', 'BAD_COORDS', 'GRID_EDGE', 'TOO_FAR'
+    
+    max_distance_km: If set, reject events farther than this from array_center.
+    array_center: (lat, lon) tuple for the array center (required if max_distance_km is set).
     """
     flags = []
     try:
@@ -265,7 +268,18 @@ def compute_event_quality(event_row, min_ntri=3, exclude_zero_vslow=True, max_em
     # Grid edge flag - solution hit edge of search grid (likely unreliable)
     if exclude_grid_edge and gridfit == 1:
         flags.append('GRID_EDGE')
-        flags.append('EMAJ_RATIO')
+
+    # Maximum distance from array center
+    if max_distance_km is not None and array_center is not None:
+        from pyproj import Geod
+        geod = Geod(ellps='WGS84')
+        try:
+            _, _, dist_m = geod.inv(array_center[1], array_center[0], lon, lat)
+            dist_km = abs(dist_m) / 1000.0
+            if dist_km > max_distance_km:
+                flags.append('TOO_FAR')
+        except Exception:
+            pass  # Can't compute distance, don't filter
 
     passed = len(flags) == 0
     return passed, flags
@@ -754,6 +768,8 @@ def main():
     parser.add_argument('--color_by_ntri', action='store_true', help='Color source scatter points by nTri value (requires nTri column in data).')
     parser.add_argument('--plot_filtered_map', action='store_true', help='Also generate a map for the filtered aggregated CSV (after quality and vslow filters).')
     parser.add_argument('--exclude_grid_edge', action='store_true', help='Exclude events where solution hit edge of search grid (gridFit=1). These are often unreliable.')
+    parser.add_argument('--max_distance_km', type=float, default=None, help='Maximum distance (km) from array center to accept. Events farther away are filtered out.')
+    parser.add_argument('--array_center', type=str, default=None, help='Array center as "lat,lon" (e.g., "-77.5,-103.5"). Required if --max_distance_km is set.')
     args = parser.parse_args()
 
     # Use StationXML for stations if provided, else use text files
@@ -848,6 +864,17 @@ def main():
                 vslow_max_override = float(args.vslow_max) if args.vslow_max is not None else None
                 vslow_auto_units = bool(args.vslow_auto_detect_units)
                 exclude_grid_edge = bool(args.exclude_grid_edge)
+                
+                # Parse max distance and array center for distance filtering
+                max_distance_km = float(args.max_distance_km) if args.max_distance_km is not None else None
+                array_center = None
+                if args.array_center:
+                    try:
+                        lat_str, lon_str = args.array_center.split(',')
+                        array_center = (float(lat_str), float(lon_str))
+                        print(f"[INFO] Using array center: {array_center}, max distance: {max_distance_km} km")
+                    except ValueError:
+                        print(f"[WARN] Could not parse --array_center '{args.array_center}', expected 'lat,lon' format")
 
                 # Use module-level evaluate_vslow_acceptance helper for checks
                 need_vslow_check = (vslow_phase and vslow_phase.upper() != 'NONE') or (vslow_min_override is not None) or (vslow_max_override is not None)
@@ -855,7 +882,8 @@ def main():
                 for r in src_aug:
                     ok, flags = compute_event_quality(r, min_ntri=min_ntri, exclude_zero_vslow=not args.allow_zero_vslow,
                                                      max_emaj_km=max_emaj_km, max_emaj_ratio=max_emaj_ratio,
-                                                     exclude_grid_edge=exclude_grid_edge)
+                                                     exclude_grid_edge=exclude_grid_edge,
+                                                     max_distance_km=max_distance_km, array_center=array_center)
                     # Additionally check vslow-based phase acceptance if requested
                     vs_val = float(r[5]) if len(r) > 5 else np.nan
                     v_accept, v_scaled, v_units, v_reason = evaluate_vslow_acceptance(vs_val, vslow_phase=vslow_phase, vslow_tol=vslow_tol, vslow_min_override=vslow_min_override, vslow_max_override=vslow_max_override, auto_detect_units=vslow_auto_units)
