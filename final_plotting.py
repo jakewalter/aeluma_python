@@ -406,12 +406,12 @@ def plot_map(stations, sources, seismicflag, project_folder, no_stations=False, 
     ellipse_count = 0
     valid_sources = []
     for idx, src in enumerate(sources):
-        if len(src) not in (6, 7):
+        if len(src) not in (6, 7, 8):
             print(f"[DEBUG] Skipping malformed source at index {idx}: {src}")
             continue
-        # Support either 6 columns [lat,lon,emin,emaj,elang,vslow] or
-        # 7 columns with an extra nTri at the end. For plotting we only
-        # care about the first six fields.
+        # Support 6 columns [lat,lon,emin,emaj,elang,vslow], 
+        # 7 columns with nTri, or 8 columns with nTri and gridFit.
+        # For plotting we only care about the first six fields.
         lat, lon, min_ax, maj_ax, ang, vslow = src[:6]
         # Skip malformed rows
         if np.isnan([lat, lon, min_ax, maj_ax, ang, vslow]).any():
@@ -534,7 +534,7 @@ def plot_map(stations, sources, seismicflag, project_folder, no_stations=False, 
     if include_zero_vslow:
         invalid_vslow = []
         for src in sources:
-            if len(src) not in (6, 7):
+            if len(src) not in (6, 7, 8):
                 continue
             lat, lon, min_ax, maj_ax, ang, vslow = src[:6]
             if np.isnan([lat, lon]).any():
@@ -652,7 +652,7 @@ def plot_coarse_map(coarse_sources, seismicflag, project_folder):
     velocities = []
     valid_sources = []
     for idx, src in enumerate(coarse_sources):
-        if len(src) not in (6, 7):
+        if len(src) not in (6, 7, 8):
             print(f"[DEBUG] Skipping malformed coarse source at index {idx}: {src}")
             continue
         lat, lon, min_ax, maj_ax, ang, vslow = src[:6]
