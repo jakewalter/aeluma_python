@@ -98,9 +98,9 @@ def read_station_locations(day_folders, seismicflag):
 def read_source_locations(day_folders, seismicflag):
     """Reads all source locations and ellipse data from SourceLocs files.
 
-    Tries to read a `nTri` column if present. Returns an array with columns
-    [lat, lon, emin_ax, emaj_ax, el_ang, vslow, nTri?]. If nTri is not
-    available it will return shape (N,6) and callers should tolerate both.
+    Tries to read `nTri` and `gridFit` columns if present. Returns an array with columns
+    [lat, lon, emin_ax, emaj_ax, el_ang, vslow, nTri, gridFit]. If columns are not
+    available, they will be filled with -1 (nTri) or 0 (gridFit).
     """
     sources = []
     for day_folder in day_folders:
@@ -109,41 +109,55 @@ def read_source_locations(day_folders, seismicflag):
         print(f"[DEBUG] Searching for source files in {day_folder}: {source_files}")
         for source_file in source_files:
             try:
-                # Read Lat, Lon, EMinAx, EMajAx, ElAngl, Vslow. Many SourceLocs variants include
-                # an `nTri` column but the exact token index can vary between file versions.
-                # We'll attempt several candidate column indices for nTri and pick the one
-                # that looks integer-like. If none are detected, fall back to -1.
+                # Read Lat, Lon, EMinAx, EMajAx, ElAngl, Vslow, nTri, gridFit
+                # Column indices: 5=Lat, 6=Lon, 7=EMinAx, 8=EMajAx, 9=ElAngl, 11=Vslow, 16=nTri, 20=gridFit
+                # Try to read all columns including gridFit
                 candidate_indices = [16, 13, 14, 15, 12, 17, 18, 19]
                 data = None
                 for idx in candidate_indices:
                     try:
-                        tmp = np.loadtxt(source_file, skiprows=1, usecols=(5, 6, 7, 8, 9, 11, idx), ndmin=2)
-                        # sanity-check: last column should be integer-like for most rows
-                        last = tmp[:, -1]
-                        finite = np.isfinite(last)
+                        # Try to read with gridFit column (20)
+                        tmp = np.loadtxt(source_file, skiprows=1, usecols=(5, 6, 7, 8, 9, 11, idx, 20), ndmin=2)
+                        # sanity-check: nTri column should be integer-like for most rows
+                        ntri_col = tmp[:, 6]
+                        finite = np.isfinite(ntri_col)
                         if finite.sum() == 0:
-                            # nothing useful in this column
                             continue
-                        # check if values are near-integers and in a reasonable range
-                        near_int = np.abs(last[finite] - np.round(last[finite])) < 1e-3
+                        near_int = np.abs(ntri_col[finite] - np.round(ntri_col[finite])) < 1e-3
                         if np.count_nonzero(near_int) >= max(1, int(0.5 * finite.sum())):
-                            # additional sanity check: plausible nTri counts are typically not huge
-                            med = float(np.median(np.abs(last[finite])))
+                            med = float(np.median(np.abs(ntri_col[finite])))
                             if med > 200:
-                                # likely not a tri-count (e.g. rVal or other large integer), try other indices
                                 continue
                             data = tmp
-                            print(f"[DEBUG] Read {data.shape[0]} sources (nTri at col {idx}) from {source_file}")
+                            print(f"[DEBUG] Read {data.shape[0]} sources (nTri at col {idx}, gridFit at col 20) from {source_file}")
                             break
-                    except ValueError:
-                        continue
+                    except (ValueError, IndexError):
+                        # gridFit column might not exist, try without it
+                        try:
+                            tmp = np.loadtxt(source_file, skiprows=1, usecols=(5, 6, 7, 8, 9, 11, idx), ndmin=2)
+                            ntri_col = tmp[:, 6]
+                            finite = np.isfinite(ntri_col)
+                            if finite.sum() == 0:
+                                continue
+                            near_int = np.abs(ntri_col[finite] - np.round(ntri_col[finite])) < 1e-3
+                            if np.count_nonzero(near_int) >= max(1, int(0.5 * finite.sum())):
+                                med = float(np.median(np.abs(ntri_col[finite])))
+                                if med > 200:
+                                    continue
+                                # Add gridFit=0 (unknown/OK) column
+                                data = np.hstack((tmp, np.zeros((tmp.shape[0], 1))))
+                                print(f"[DEBUG] Read {data.shape[0]} sources (nTri at col {idx}, no gridFit) from {source_file}")
+                                break
+                        except ValueError:
+                            continue
 
                 if data is None:
-                    # Fallback: older/simple layout without nTri
+                    # Fallback: older/simple layout without nTri or gridFit
                     try:
                         data = np.loadtxt(source_file, skiprows=1, usecols=(5, 6, 7, 8, 9, 11), ndmin=2)
-                        data = np.hstack((data, np.full((data.shape[0], 1), -1.0)))
-                        print(f"[DEBUG] Read {data.shape[0]} sources (no nTri) from {source_file}")
+                        # Add nTri=-1 and gridFit=0 columns
+                        data = np.hstack((data, np.full((data.shape[0], 1), -1.0), np.zeros((data.shape[0], 1))))
+                        print(f"[DEBUG] Read {data.shape[0]} sources (no nTri, no gridFit) from {source_file}")
                     except ValueError:
                         raise
                 print(f"[DEBUG] Read {data.shape[0]} sources from {source_file}")
@@ -152,7 +166,7 @@ def read_source_locations(day_folders, seismicflag):
             except (IOError, StopIteration, ValueError) as e:
                 print(f"Warning: Could not read or parse source file {source_file}: {e}")
     print(f"[DEBUG] Total sources found: {len(sources)}")
-    return np.array(sources) if sources else np.empty((0, 7))
+    return np.array(sources) if sources else np.empty((0, 8))
 
 def read_coarse_locations(day_folders, seismicflag):
     """Reads all coarse locations from CoarseLocs files (lat, lon, min_ax, maj_ax, ang, vslow)."""
@@ -200,11 +214,12 @@ def read_coarse_locations(day_folders, seismicflag):
     return np.array(coarse_sources) if coarse_sources else np.empty((0, 7))
 
 
-def compute_event_quality(event_row, min_ntri=3, exclude_zero_vslow=True, max_emaj_km=200.0, max_emaj_ratio=6.0):
+def compute_event_quality(event_row, min_ntri=3, exclude_zero_vslow=True, max_emaj_km=200.0, max_emaj_ratio=6.0, exclude_grid_edge=False):
     """Return a tuple (pass_bool, flags_list) describing quality checks for a single event.
 
-    event_row must be array-like with columns: lat, lon, emin_ax, emaj_ax, el_ang, vslow, nTri (nTri may be -1 if unavailable).
-    Flags include: 'ZERO_VSLOW', 'LOW_NTRI', 'LARGE_EMAJ', 'EMAJ_RATIO', 'BAD_COORDS'
+    event_row must be array-like with columns: lat, lon, emin_ax, emaj_ax, el_ang, vslow, nTri, gridFit
+    (nTri may be -1 if unavailable, gridFit=1 means solution hit grid edge).
+    Flags include: 'ZERO_VSLOW', 'LOW_NTRI', 'LARGE_EMAJ', 'EMAJ_RATIO', 'BAD_COORDS', 'GRID_EDGE'
     """
     flags = []
     try:
@@ -213,6 +228,7 @@ def compute_event_quality(event_row, min_ntri=3, exclude_zero_vslow=True, max_em
         # el_ang = event_row[4]
         vslow = float(event_row[5])
         ntri = int(event_row[6]) if len(event_row) > 6 else -1
+        gridfit = int(event_row[7]) if len(event_row) > 7 else 0
     except Exception:
         return False, ['BAD_ROW']
 
@@ -234,6 +250,11 @@ def compute_event_quality(event_row, min_ntri=3, exclude_zero_vslow=True, max_em
 
     # major/minor axis ratio
     if emin > 0 and not np.isnan(emaj) and (emaj / emin) > max_emaj_ratio:
+        flags.append('EMAJ_RATIO')
+
+    # Grid edge flag - solution hit edge of search grid (likely unreliable)
+    if exclude_grid_edge and gridfit == 1:
+        flags.append('GRID_EDGE')
         flags.append('EMAJ_RATIO')
 
     passed = len(flags) == 0
@@ -722,6 +743,7 @@ def main():
     parser.add_argument('--source_dot_size', type=int, default=20, help='Dot size for source locations (default: 20).')
     parser.add_argument('--color_by_ntri', action='store_true', help='Color source scatter points by nTri value (requires nTri column in data).')
     parser.add_argument('--plot_filtered_map', action='store_true', help='Also generate a map for the filtered aggregated CSV (after quality and vslow filters).')
+    parser.add_argument('--exclude_grid_edge', action='store_true', help='Exclude events where solution hit edge of search grid (gridFit=1). These are often unreliable.')
     args = parser.parse_args()
 
     # Use StationXML for stations if provided, else use text files
@@ -764,7 +786,7 @@ def main():
                 src_array = src_array.reshape(1, -1)
 
             out_all = os.path.join(args.project_folder, f'aggregated_sources_flag{args.seismicflag}.csv')
-            header = 'lat,lon,emin_ax,emaj_ax,el_ang,vslow,nTri'
+            header = 'lat,lon,emin_ax,emaj_ax,el_ang,vslow,nTri,gridFit'
             # Save the raw aggregated list
             np.savetxt(out_all, src_array, delimiter=',', header=header, comments='', fmt='%.6f')
             print(f"Wrote aggregated sources CSV: {out_all} ({src_array.shape[0]} rows)")
@@ -790,9 +812,13 @@ def main():
                 if src_array.ndim == 1:
                     src_array = src_array.reshape(1, -1)
 
-                # Construct array with nTri column in case input was shape (N,6)
+                # Construct array with nTri and gridFit columns in case input was shape (N,6) or (N,7)
                 if src_array.shape[1] == 6:
-                    src_aug = np.hstack((src_array, np.full((src_array.shape[0], 1), -1.0)))
+                    # Missing both nTri and gridFit
+                    src_aug = np.hstack((src_array, np.full((src_array.shape[0], 1), -1.0), np.zeros((src_array.shape[0], 1))))
+                elif src_array.shape[1] == 7:
+                    # Missing gridFit only
+                    src_aug = np.hstack((src_array, np.zeros((src_array.shape[0], 1))))
                 else:
                     src_aug = src_array
 
@@ -811,13 +837,15 @@ def main():
                 vslow_min_override = float(args.vslow_min) if args.vslow_min is not None else None
                 vslow_max_override = float(args.vslow_max) if args.vslow_max is not None else None
                 vslow_auto_units = bool(args.vslow_auto_detect_units)
+                exclude_grid_edge = bool(args.exclude_grid_edge)
 
                 # Use module-level evaluate_vslow_acceptance helper for checks
                 need_vslow_check = (vslow_phase and vslow_phase.upper() != 'NONE') or (vslow_min_override is not None) or (vslow_max_override is not None)
 
                 for r in src_aug:
                     ok, flags = compute_event_quality(r, min_ntri=min_ntri, exclude_zero_vslow=not args.allow_zero_vslow,
-                                                     max_emaj_km=max_emaj_km, max_emaj_ratio=max_emaj_ratio)
+                                                     max_emaj_km=max_emaj_km, max_emaj_ratio=max_emaj_ratio,
+                                                     exclude_grid_edge=exclude_grid_edge)
                     # Additionally check vslow-based phase acceptance if requested
                     vs_val = float(r[5]) if len(r) > 5 else np.nan
                     v_accept, v_scaled, v_units, v_reason = evaluate_vslow_acceptance(vs_val, vslow_phase=vslow_phase, vslow_tol=vslow_tol, vslow_min_override=vslow_min_override, vslow_max_override=vslow_max_override, auto_detect_units=vslow_auto_units)
