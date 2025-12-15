@@ -5,6 +5,8 @@ pandas
 matplotlib
 cartopy
 pyproj
+# Image handling
+pillow
 # Optional helpful tools for developers/testers
 pytest
 geopy==2.4.1

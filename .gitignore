@@ -1,0 +1,78 @@
+# Byte-compiled / optimized / DLL files
+__pycache__/
+*.py[cod]
+*$py.class
+
+# C extensions
+*.so
+
+# Distribution / packaging
+.Python
+env/
+venv/
+build/
+develop-eggs/
+dist/
+Downloads/
+eggs/
+.eggs/
+lib/
+lib64/
+parts/
+sdist/
+var/
+*.egg-info/
+.installed.cfg
+*.egg
+
+# PyInstaller
+*.manifest
+*.spec
+
+# Installer logs
+pip-log.txt
+pip-delete-this-directory.txt
+
+# Unit test / coverage reports
+.cache
+.tox/
+*.cover
+coverage.xml
+htmlcov/
+.pytest_cache/
+
+# IDEs
+.idea/
+.vscode/
+*.sublime-project
+*.sublime-workspace
+
+# Jupyter
+.ipynb_checkpoints
+
+# OS files
+.DS_Store
+Thumbs.db
+
+# Plot outputs and heavy generated artifacts (ignored for GitHub)
+# High-level pattern: ignore generated plot directories and export folders
+triad_plots_*/
+event_plots_*/
+*/triad_plots_*/
+*/event_plots_*/
+*/plots/
+*/outputs/
+*/results/
+heatmaps_contact_sheet.pdf
+
+# Ignore most plotting helper scripts (uncomment to keep them checked-in)
+scripts/plot_*.py
+
+# Large CSV outputs / aggregates (optional - adjust if you want to keep some)
+*_filtered.csv
+*_unique.csv
+*_combined_*.csv
+
+# Temporary files
+*.tmp
+*.bak

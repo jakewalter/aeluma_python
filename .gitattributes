@@ -1,0 +1,5 @@
+# Force LF line endings
+* text=auto eol=lf
+
+# Mark scripts as executable
+run_examples.sh text eol=lf

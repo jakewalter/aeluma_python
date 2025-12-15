@@ -310,6 +310,25 @@ export CARTOPY_USER_BACKGROUNDS=false
 4. Push to branch (`git push origin feature/new-feature`)
 5. Create Pull Request
 
+## Preparing to commit and push (quick guide) ✅
+
+When you're ready to create the initial GitHub repository and push this code, here's a minimal sequence of commands to run from the repository root:
+
+```bash
+# initialize repo (if not already a git repo)
+git init
+git add .
+git commit -m "Initial import: AELUMA Python translation, drivers, libs, and helper scripts"
+# Create a repo on GitHub (or your git host), then add remote and push
+git remote add origin git@github.com:<your_org>/aeluma_python.git
+git branch -M main
+git push -u origin main
+```
+
+Notes:
+- The `.gitignore` included in this repo excludes generated plotting outputs and many large CSVs so your initial commit stays lightweight. Inspect `git status --ignored` to review excluded files before committing.
+- If you'd like to commit specific plot folders, either remove them from `.gitignore` temporarily or add them explicitly: `git add -f path/to/plot_folder`.
+
 ## License
 
 This Python implementation of AELUMA is derived from the original MATLAB package and is subject to multiple licenses:
@@ -355,6 +374,17 @@ For questions or issues:
 - Open GitHub issues for bugs/feature requests
 - Consult `NotesOnCodeAndUsage.pdf` for algorithm details and methodology
 - Review license files (`AELUMA_license.txt`, `Jiang_license.txt`) for usage terms
+
+## GitHub packaging (what's ignored)
+
+To keep the repository small and focused on code, large generated artifacts and most plotting helper scripts are ignored by default. The repository contains a `.gitignore` that excludes:
+
+- generated plot directories (e.g., `triad_plots_*`, `event_plots_*`, `*/plots/`)
+- heavy `outputs/` and `results/` directories
+- most per-event PNG contact sheets and bulk CSV outputs (patterns like `*_filtered.csv` and `*_unique.csv`)
+- optional plotting helper scripts: `scripts/plot_*.py` (uncomment the pattern in `.gitignore` to include them if you want to commit them)
+
+If you want to preserve specific plots or contact sheets, remove them from `.gitignore` or add them back to the repository explicitly before committing.
 
 ---
 
