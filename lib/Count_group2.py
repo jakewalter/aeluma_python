@@ -47,12 +47,13 @@ def Count_group2(trilat, trilon, azmth, ttsig, testlat, testlon, ntriad, Afit, m
     print(f"  iii: {iii}")
     print(f"  distgrid_subset.shape: {distgrid_subset.shape}, azgrid_subset.shape: {azgrid_subset.shape}")
 
-    icount = 0
     valid_points = 0
     for ilat in range(nlat):
         for ilon in range(nlon):
+            # Compute flattened grid index directly from (ilat, ilon) so early `continue`
+            # statements can never desynchronize icount from distgrid/azgrid rows.
+            icount = ilat * nlon + ilon
             if onoffgrid[ilon, ilat] == 0:
-                icount += 1
                 continue
             kmdist = distgrid_subset[icount, :]
             az = azgrid_subset[icount, :]
@@ -72,14 +73,12 @@ def Count_group2(trilat, trilon, azmth, ttsig, testlat, testlon, ntriad, Afit, m
                 if len(jj) == 0 or np.min(kmdist[jj]) > XA:
                     # Disable debug: Grid point disabling due to kmdist > XA or no jj
                     onoffgrid[ilon, ilat] = 0
-                    icount += 1
                     continue
             njj = len(jj)
 
             if njj < mincluster:
                 # Disable debug: Grid point disabling due to njj < mincluster
                 onoffgrid[ilon, ilat] = 0
-                icount += 1
                 continue
 
             valid_points += 1
@@ -122,8 +121,6 @@ def Count_group2(trilat, trilon, azmth, ttsig, testlat, testlon, ntriad, Afit, m
             kmdetect = kmA[jboth]
             fitboth[ilon, ilat] = lunique - np.mean(kmdetect) / 20000
             fitTime[ilon, ilat] = iwindo
-
-            icount += 1
 
     # print(f"[DEBUG] Count_group2 loop completed: {valid_points} valid grid points found")
     # print(f"[DEBUG] fitboth max value: {np.max(fitboth)}")

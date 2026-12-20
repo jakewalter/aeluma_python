@@ -505,6 +505,77 @@ def create_detection_map(stalats1, stalons1, detectv, olat=None, olon=None, titl
     
     return full_path
 
+
+def _load_station_codes_by_coord(folder):
+    """Load station codes from StationXML files under folder and return a dict mapping
+    (rounded_lat, rounded_lon) -> station code.
+
+    This mirrors the helper in the single-process driver and is used to try to map
+    station coordinates produced by clustering/refinement back to known station
+    codes from inventory files (StationXML) when available.
+    """
+    try:
+        # Import here to avoid a global dependency if obspy isn't available in the
+        # very early multiprocessing startup paths.
+        from obspy import read_inventory
+    except Exception:
+        return {}
+
+    import glob
+    code_map = {}
+    xml_files = glob.glob(os.path.join(folder, '*.xml'))
+    for xml in sorted(xml_files):
+        try:
+            inv = read_inventory(xml)
+            for net in inv:
+                for sta in net:
+                    lat = float(sta.latitude)
+                    lon = float(sta.longitude)
+                    code = sta.code
+                    # Use rounded coords to match the way coordinates are written elsewhere
+                    code_map[(round(lat, 5), round(lon, 5))] = code
+        except Exception:
+            # Skip any inventory files that fail to parse
+            continue
+    return code_map
+
+
+def _find_station_name_from_map(code_map, lat, lon, tol_deg=0.002):
+    """Find a station code for (lat, lon) using code_map keys.
+
+    Strategy:
+      1) Try exact match with rounding to 5 decimals
+      2) Try rounding to 4 decimals
+      3) Find nearest inventory coordinate within tol_deg (degrees)
+    Returns station code string or None if not found.
+    """
+    if not code_map:
+        return None
+
+    key5 = (round(lat, 5), round(lon, 5))
+    if key5 in code_map:
+        return code_map[key5]
+
+    key4 = (round(lat, 4), round(lon, 4))
+    if key4 in code_map:
+        return code_map[key4]
+
+    # Fallback to nearest neighbour search (euclidean in degrees)
+    best_key = None
+    best_dist = None
+    for (plat, plon), code in code_map.items():
+        dlat = plat - lat
+        dlon = plon - lon
+        dist = (dlat * dlat + dlon * dlon) ** 0.5
+        if best_dist is None or dist < best_dist:
+            best_dist = dist
+            best_key = (plat, plon)
+
+    if best_dist is not None and best_dist <= tol_deg:
+        return code_map.get(best_key)
+
+    return None
+
 def process_single_day_full(args):
     """Process a single day's data with complete AELUMA_driver2 analysis - designed for multiprocessing"""
 
@@ -610,19 +681,19 @@ def process_single_day_full(args):
         hr1 = 0.0
         hr2 = 24.0
         fcut = 0              # No frequency cut
-    elif seismicflag == 6:  # Distant source detection (400-500 km range)
-        xccut = 0.0           # Allow all cross-correlation values (like flag 5)
-        conscut = 0           # Allow all consecutive detections (like flag 5)
-        velmin = 0.0          # Allow very slow velocities (data shows 0.2-1.0 km/s)
-        velmax = 100          # Allow high velocities (like flag 5)
-        abeamcut = 0          # No abeam cut (like flag 5)
-        celermin = 0.0        # Minimum group velocity
-        celermax = 5.0        # Maximum group velocity (km/s)
-        tdiffcut = 1e6        # Allow very large time differences (like flag 5)
-        mincluster = 1        # Allow clusters of size 1 (like flag 5)
+    elif seismicflag == 6:  # Distant source detection (400-500 km range, 1-4 Hz)
+        xccut = 0.4           # Zero-mean envelope correlation cutoff (rejects noise while keeping distant arrivals)
+        conscut = 0.15        # Triad closure residual limit (triad_taup enforces <= 0.1)
+        velmin = 1.0          # Minimum apparent phase velocity (km/s)
+        velmax = 15.0         # Maximum apparent phase velocity (km/s, crustal to teleseismic P)
+        abeamcut = 0          # No abeam cut
+        celermin = 1.5        # Minimum group velocity (km/s)
+        celermax = 12.0       # Maximum group velocity (km/s, crustal to teleseismic P)
+        tdiffcut = 1e6        # Allow large time differences
+        mincluster = 3        # Require at least 3 consistent triad detections per cluster
         XA = 0                # Minimum cluster radius (km)
         XB = 1000             # Maximum cluster radius (km)
-        Afit = 45             # Azimuth fit window (deg) - wider for distant sources
+        Afit = 35             # Azimuth fit window (deg)
         tincoarse = 120       # Coarse time window (s)
         coarsegrid = 1        # Fine grid (1 degree)
         hr1 = 0.0
@@ -961,6 +1032,28 @@ def process_single_day_full(args):
                 # Note: vslow values are normalized to seconds-per-kilometer (s/km) across the pipeline
                 logger.info('vslow unit normalization: Vslow values will be written in s/km')
                 fidsta.write(f"{'Station':>8s} {'Lat':>9s} {'Lon':>9s}\n")
+                # Build a mapping from rounded (lat, lon) -> station code from
+                # any StationXML inventories in the day's folder. This allows us
+                # to write human-friendly station codes when available instead
+                # of numeric epoch IDs.
+                station_code_map = _load_station_codes_by_coord(data_folder)
+                # Helper for dedupe key: integers scaled by 1e5 to avoid float equality pitfalls
+                def _coord_key(lat, lon):
+                    return (int(round(float(lat) * 1e5)), int(round(float(lon) * 1e5)))
+                # If we have a station inventory for the day, write all stations
+                # into StationLocs so the file contains the complete station set
+                # (not only stations that participated in refined events).
+                written_station_keys = set()
+                if station_code_map:
+                    for (lat_k, lon_k), code in sorted(station_code_map.items()):
+                        key = _coord_key(lat_k, lon_k)
+                        if key in written_station_keys:
+                            continue
+                        try:
+                            fidsta.write(f"{code:8s} {float(lat_k):9.4f} {float(lon_k):9.4f}\n")
+                        except Exception:
+                            fidsta.write(f"{code:8s} {float(lat_k):9.4f} {float(lon_k):9.4f}\n")
+                        written_station_keys.add(key)
                 fidcoarse.write("Date     HH   MM   SS     Lat      Lon nTri   Errlat   Errlon\n");
                 # Write coarse solutions with debugging
                 for mm in range(ncluster):
@@ -973,6 +1066,13 @@ def process_single_day_full(args):
                     fidcoarse.write(f"{date_str:8s} {hr_c:4d} {min_c:4d} {sec_c:4.0f} {Mbestlat[mm]:8.2f} {Mbestlon[mm]:8.2f} {Mcluster[mm]:5d} {Merrlat[mm]:8.2f} {Merrlon[mm]:8.2f}\n")
                 
                 # Refine each cluster
+                # Track which stations we've already written to StationLocs so
+                # we only write one unique row per station per day (avoid
+                # repeated identical rows across multiple refined events). The
+                # written_station_keys set was initialized above when we wrote
+                # inventory-based station lines (if available) so it can be
+                # reused here to prevent duplicates.
+
                 for mm in range(ncluster):
                     logger.info(f"{folder_name}: Refining cluster {mm+1}/{ncluster}")
                     cluster_idx_original = cluster_indices[mm]
@@ -1115,7 +1215,20 @@ def process_single_day_full(args):
                     
                     # Write station locations
                     for kk in range(ndetsta):
-                        fidsta.write(f"{epochID:10d} {detstalat[kk]:9.4f} {detstalon[kk]:9.4f}\n")
+                        # Map coordinates to a station code using tolerant lookup
+                        station_name = _find_station_name_from_map(station_code_map, detstalat[kk], detstalon[kk])
+                        if station_name is None:
+                            station_name = f"STA{kk+1}"
+
+                        # Use rounded coords as the canonical key for deduplication
+                        key = _coord_key(detstalat[kk], detstalon[kk])
+                        if key in written_station_keys:
+                            # Already wrote this station earlier in the day — skip
+                            continue
+
+                        # Write and mark as written
+                        fidsta.write(f"{station_name:8s} {detstalat[kk]:9.4f} {detstalon[kk]:9.4f}\n")
+                        written_station_keys.add(key)
                     
                     refined_events += 1
                     source_locations.append((bestlat_refined, bestlon_refined))
@@ -1131,6 +1244,34 @@ def process_single_day_full(args):
             }
         
         logger.debug(f"{folder_name}: Refinement summary: {ncluster} clusters -> {refined_events} successful events")
+        # Final deduplication pass for StationLocs: ensure only unique station rows
+        try:
+            # Close then re-open to read the file's lines for dedupe
+            fidsta.close()
+            with open(fname_stationlocs, 'r') as _f:
+                lines = _f.readlines()
+            header = lines[0] if len(lines) > 0 else None
+            entries = lines[1:]
+            seen = set(); unique_lines = []
+            def _coord_key_local(lat, lon):
+                return (int(round(float(lat) * 1e5)), int(round(float(lon) * 1e5)))
+            for ln in entries:
+                parts = ln.strip().split()
+                if len(parts) < 3:
+                    continue
+                key = _coord_key_local(float(parts[1]), float(parts[2]))
+                if key in seen:
+                    continue
+                seen.add(key)
+                unique_lines.append(ln)
+            if header is not None:
+                with open(fname_stationlocs, 'w') as fidstarep:
+                    fidstarep.write(header)
+                    for ln in unique_lines:
+                        fidstarep.write(ln)
+            logger.info(f"{folder_name}: Rewrote deduplicated StationLocs: {fname_stationlocs}")
+        except Exception as e:
+            logger.warning(f"{folder_name}: Could not rewrite deduplicated StationLocs file: {e}")
         
         # STEP 6: Create enhanced visualization with triad connections
         plot_path = None

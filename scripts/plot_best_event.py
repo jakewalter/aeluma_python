@@ -168,7 +168,40 @@ def main():
         except Exception:
             best_q = 0.0
     else:
-        best_idx, best_q = select_best_event(rows)
+        try:
+            best_idx, best_q = select_best_event(rows)
+        except RuntimeError as e:
+            # If there are no valid events, produce a placeholder image and exit cleanly
+            if str(e) == 'No valid events found':
+                print(f"[INFO] No valid events found in {fname_src} for date {date} flag {flag}")
+                # Read station locations to make a simple plot showing station coverage
+                st_lats = []
+                st_lons = []
+                with open(fname_sta) as f:
+                    lines = [l.strip() for l in f.readlines() if l.strip()]
+                for line in lines[1:]:
+                    parts = line.split()
+                    if len(parts) >= 3:
+                        try:
+                            st_lats.append(float(parts[1])); st_lons.append(float(parts[2]))
+                        except Exception:
+                            pass
+
+                fig, ax = plt.subplots(figsize=(8, 6))
+                if st_lats:
+                    ax.scatter(st_lons, st_lats, marker='^', color='C0')
+                    ax.set_title(f"No events: station coverage {date} flag{flag}")
+                else:
+                    ax.text(0.5, 0.5, 'No events and no station locations available', ha='center', va='center', transform=ax.transAxes)
+                    ax.set_title(f"No data for {date} flag{flag}")
+                ax.set_xlabel('Longitude'); ax.set_ylabel('Latitude')
+                outpath = args.out if args.out is not None else os.path.join(data_dir, date, f'best_event_{date}_flag{flag}.png')
+                fig.savefig(outpath)
+                plt.close(fig)
+                # Exit with success so batch runs don't treat 'no events' as an error
+                return
+            else:
+                raise
     best_parts = rows[best_idx]
 
     # Extract coordinates and ellipse params from the best event line
@@ -464,8 +497,13 @@ def main():
     # we only draw green representative arrows for triads selected by time+distance (chosen_tri_idxs). If --plot-reps-all
     # is set, draw rep arrows for all triads which have rep_az set.
     if getattr(args, 'plot_reps_all', False):
-        # choose all merged groups which have a rep_az
-        rep_tri_list = [tup for (tup, _, _, nd, rep_az, *_rest) in [(t[0], t[1], t[2], t[3], t[4]) for t in tri_summary_merged] if rep_az is not None]
+        # choose all raw member tri IDs in merged groups which have a rep_az
+        rep_tri_list = []
+        for entry in tri_summary_merged:
+            # tri_summary_merged entries: (tri_key, cen_lat, cen_lon, n_det, rep_az, az_list, rep_xc, rep_amp, count, tri_ids)
+            tri_key_e, clat_e, clon_e, nd_e, rep_az_e, azlist_e, rep_xc_e, rep_amp_e, count_e, tri_ids_e = entry
+            if rep_az_e is not None and tri_ids_e:
+                rep_tri_list.extend(tri_ids_e)
     else:
         rep_tri_list = list(chosen_tri_idxs)
 
@@ -578,11 +616,13 @@ def main():
             # draw representative azimuth arrow scaled by rep_xc
             # find rep_xc for this triad (reuse xcs/amps if available above)
             # rep_xc may be 0 if not available
+            # rep_xc for this triad — use the xcorr value associated with the picked detection
+            # fall back to maximum of xcs if best_idx fails
             rep_xc_val = 0.0
             try:
-                rep_xc_val = float(rep_xc)
+                rep_xc_val = float(xcs[best_idx]) if len(xcs) > 0 else (max(xcs) if len(xcs) > 0 else 0.0)
             except Exception:
-                rep_xc_val = 0.0
+                rep_xc_val = (max(xcs) if len(xcs) > 0 else 0.0)
             strength_norm = (rep_xc_val / max_xc) if max_xc > 0 else 1.0
             base_len_deg = 0.5
             smin = max(0.0, min(1.0, getattr(args, 'arrow_min', 0.2)))
@@ -607,7 +647,9 @@ def main():
             ax.plot([cen_lon, end_lon_e], [cen_lat, end_lat_e], color='tab:olive', linewidth=1.0, zorder=6)
             # optionally shade wedge? simple fill via polygon of three points
             try:
-                mid_az = ((start + ( (end - start) / 2.0 )) + 360) % 360
+                # Compute circular delta and mid-angle consistently across 0/360 wrap
+                delta = (end - start) % 360
+                mid_az = (start + (delta / 2.0)) % 360
                 end_lon_m, end_lat_m, _ = geod.fwd(cen_lon, cen_lat, mid_az, dist_m * 0.8)
                 ax.fill([cen_lon, end_lon_s, end_lon_m, end_lon_e], [cen_lat, end_lat_s, end_lat_m, end_lat_e], color='tab:olive', alpha=0.15, zorder=5)
                 wedge_plotted = True

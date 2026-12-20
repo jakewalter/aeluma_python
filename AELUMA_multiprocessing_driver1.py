@@ -67,7 +67,7 @@ try:
 except Exception:
     Line2D = None
 
-def process_single_date(date_folder_path, project_folder, seismicflag, makeplots=False, overwrite=False, per_job_logs=False):
+def process_single_date(date_folder_path, project_folder, seismicflag, makeplots=False, overwrite=False, per_job_logs=False, rmin_override=None, cull_debug=False, rtmx_override=None):
     """
     Process a single date folder using the AELUMA driver
     
@@ -76,6 +76,8 @@ def process_single_date(date_folder_path, project_folder, seismicflag, makeplots
         project_folder (str): Base project folder path
         seismicflag (int): Detection type (0: infrasound, 1: seismic, 3: surface wave, 4: surface wave AELUMA_driver1 params, 5: short-distance high-frequency)
         makeplots (bool): Whether to generate network plots
+        rmin_override (float): Override minimum station spacing (km)
+        rtmx_override (float): Override maximum triad side length (km)
         
     Returns:
         dict: Processing results and status
@@ -139,7 +141,7 @@ def process_single_date(date_folder_path, project_folder, seismicflag, makeplots
             }
         
         # Import the AELUMA processing function (simplified version)
-        result = run_aeluma_for_date(year, month, day, date_folder_path, project_folder, seismicflag, makeplots, overwrite)
+        result = run_aeluma_for_date(year, month, day, date_folder_path, project_folder, seismicflag, makeplots, overwrite, rmin_override=rmin_override, cull_debug=cull_debug, rtmx_override=rtmx_override)
         
         # Clear the timeout
         signal.alarm(0)
@@ -181,7 +183,7 @@ def process_single_date(date_folder_path, project_folder, seismicflag, makeplots
             'traceback': tb
         }
 
-def run_aeluma_for_date(year, month, day, data_folder, project_folder, seismicflag, makeplots=False, overwrite=False):
+def run_aeluma_for_date(year, month, day, data_folder, project_folder, seismicflag, makeplots=False, overwrite=False, rmin_override=None, cull_debug=False, rtmx_override=None):
     """
     Run AELUMA processing for a specific date
     This is a simplified version of the main AELUMA_driver1.py logic
@@ -295,6 +297,14 @@ def run_aeluma_for_date(year, month, day, data_folder, project_folder, seismicfl
         rmin = 20  # Standard minimum distance
     minang = 15
     maxang = 150
+    
+    # Apply command-line overrides
+    if rmin_override is not None:
+        rmin = rmin_override
+        print(f"[INFO] Using rmin override: {rmin} km")
+    if rtmx_override is not None:
+        rtmx = rtmx_override
+        print(f"[INFO] Using rtmx override: {rtmx} km")
     # makeplots parameter is passed from command line, don't override it
     
     # STA/LTA parameters for envelope processing (seismic detection)
@@ -351,11 +361,18 @@ def run_aeluma_for_date(year, month, day, data_folder, project_folder, seismicfl
     print(f"[DEBUG] Station coordinate ranges: lat=[{np.min(stalats):.2f}, {np.max(stalats):.2f}], lon=[{np.min(stalons):.2f}, {np.max(stalons):.2f}]")
     
     # Remove stations too close together
+    if rmin_override is not None:
+        rmin = float(rmin_override)
     distmat, distmin, distmin2, distmin3 = distmatrix(stalats, stalons)
     mindist = np.min((distmin + distmin2) / 2)
     
     while mindist < rmin and nstat > 3:
         ii = np.argmin((distmin + distmin2) / 2)
+        if cull_debug:
+            # we can print station code if present
+            code_removed = stas.iloc[ii]['code'] if 'code' in stas.columns else f'idx{ii}'
+            avgd = ((distmin + distmin2) / 2)[ii]
+            print(f"[CULL] Removing station {code_removed} (index {ii}) avg pairwise distance {avgd:.3f} km (rmin={rmin})", flush=True)
         ind = np.setdiff1d(np.arange(nstat), ii)
         stas = stas.iloc[ind].reset_index(drop=True)
         stalons = np.array(stas.longitude)
@@ -443,11 +460,17 @@ def run_aeluma_for_date(year, month, day, data_folder, project_folder, seismicfl
     
     # Load and process waveform data for each station
     nstat = len(savelats)
-    datadec = np.zeros((nstat, 86400))  # Initialize data matrix
+    expected_env_len = int(round(86400 * fsenv))
+    datadec = np.zeros((nstat, expected_env_len))  # Full 24-hour buffer at envelope sample rate fsenv
+    
+    # Build lookup for station coordinates so processed stations stay aligned even if any are skipped
+    sta_coord_map = {row['code']: (float(row['latitude']), float(row['longitude'])) for _, row in stas_filtered.iterrows()}
     
     # Process each station's waveform data
     jstat = 0
     processed_stations = []
+    proc_lats = []
+    proc_lons = []
     
     for i, tr in enumerate(stream1):
         if jstat >= nstat:
@@ -458,9 +481,9 @@ def run_aeluma_for_date(year, month, day, data_folder, project_folder, seismicfl
             station_code = tr.stats.station
             srate = tr.stats.sampling_rate
             
-            # Basic quality checks
+            # Basic quality checks (tolerance avoids float modulo precision errors)
             print(f"[DEBUG] Station {station_code}: srate={srate} (type: {type(srate)}), fsmin={fsmin} (type: {type(fsmin)}), seismicflag={seismicflag}")
-            if not (srate / fsenv % 1 == 0):
+            if abs((srate / fsenv) - round(srate / fsenv)) > 1e-6:
                 print(f"[WARN] Skipping {station_code}: sample rate not compatible with fsenv")
                 continue
             if not (srate >= fsmin):
@@ -579,6 +602,12 @@ def run_aeluma_for_date(year, month, day, data_folder, project_folder, seismicfl
             max_len = min(len(datarat), datadec.shape[1])
             datadec[jstat, :max_len] = datarat[:max_len]
             processed_stations.append(station_code)
+            if station_code in sta_coord_map:
+                lat_c, lon_c = sta_coord_map[station_code]
+            else:
+                lat_c, lon_c = float(savelats[i]), float(savelons[i])
+            proc_lats.append(lat_c)
+            proc_lons.append(lon_c)
             jstat += 1
             
         except Exception as e:
@@ -587,8 +616,10 @@ def run_aeluma_for_date(year, month, day, data_folder, project_folder, seismicfl
     
     print(f"[INFO] Successfully processed {jstat} stations for beamforming")
     
-    # Update arrays to match processed stations
+    # Update arrays to match processed stations (keeping coordinates aligned with datadec rows)
     datadec = datadec[:jstat, :]
+    savelats = np.array(proc_lats, dtype=np.float64)
+    savelons = np.array(proc_lons, dtype=np.float64)
     nstat = jstat
     
     # Debug: Print data ranges before SNR cutoff
@@ -642,6 +673,24 @@ def run_aeluma_for_date(year, month, day, data_folder, project_folder, seismicfl
         print(f"[INFO] {ntri} triads formed after filtering")
     else:
         raise ValueError(f"Insufficient stations after filtering: {nstat}")
+
+    # Sanitize triads BEFORE beamforming so detection matrices and indtri always have matching rows
+    try:
+        from lib.sanitize_triads import sanitize_triads
+        indtri_orig = indtri.copy()
+        indtri_sanitized, sanitize_report = sanitize_triads(indtri, len(savelats), savelats, savelons, min_area_m2=0.0)
+        if indtri_sanitized.shape[0] != indtri.shape[0]:
+            backup_file = os.path.join(output_dir, f'triadsraw_{date_str}_flag{seismicflag}.orig_indtri.npy')
+            np.save(backup_file, indtri_orig)
+            print(f"[INFO] Backed up original triad indices to {backup_file}")
+            indtri = indtri_sanitized
+            ntri = indtri.shape[0]
+            print(f"[INFO] Sanitized triads before beamforming: original {sanitize_report['original_count']} -> {sanitize_report['final_count']}")
+    except Exception as e:
+        print(f"[WARN] sanitize_triads not available or failed: {e}")
+
+    if ntri == 0:
+        raise ValueError("No valid triads remain after sanitization")
     
     # ==============================================================================
     # BEAMFORMING ANALYSIS
@@ -692,12 +741,19 @@ def run_aeluma_for_date(year, month, day, data_folder, project_folder, seismicfl
             trilons = savelons[indtri[jtri, :]]
             sloc = np.column_stack([trilons, trilats])
             
-            # Determine ifenv based on seismicflag
+            # Determine ifenv and minimum phase velocity (km/s) based on seismicflag
             ifenv_triad = 1 if seismicflag == 1 or seismicflag == 5 or seismicflag == 6 else 0
+            if seismicflag == 0:
+                vmin_taup = 0.25
+            elif seismicflag in (3, 4, 5):
+                vmin_taup = 0.5
+            else:
+                vmin_taup = 1.0
             
-            # Perform beamforming
+            # Perform beamforming (triad_taup projects lon/lat degrees to local km)
             plvec, azvec, xcor, fitvec, ttvec, ampvec = triad_taup(
-                tridat, fsenv, sloc, mwin, ibeg.astype(int), iend.astype(int), snrcut, ifenv_triad
+                tridat, fsenv, sloc, mwin, ibeg.astype(int), iend.astype(int), snrcut, ifenv_triad,
+                vmin=vmin_taup, coords_in_deg=True
             )
             
             # Store results
@@ -717,21 +773,8 @@ def run_aeluma_for_date(year, month, day, data_folder, project_folder, seismicfl
     # ==============================================================================
     # PREPARE FOR FILE WRITING
     # ==============================================================================
-    # Sanitize triads before computing centroids or writing (remove degenerate & duplicate triads)
-    try:
-        from lib.sanitize_triads import sanitize_triads
-        indtri_orig = indtri.copy()
-        indtri_sanitized, sanitize_report = sanitize_triads(indtri, len(savelats), savelats, savelons, min_area_m2=0.0)
-        if indtri_sanitized.shape[0] != indtri.shape[0]:
-            backup_file = os.path.join(output_dir, f'triadsraw_{date_str}_flag{seismicflag}.orig_indtri.npy')
-            np.save(backup_file, indtri_orig)
-            print(f"[INFO] Backed up original triad indices to {backup_file}")
-            indtri = indtri_sanitized
-            ntri = indtri.shape[0]
-            print(f"[INFO] Sanitized triads: original {sanitize_report['original_count']} -> {sanitize_report['final_count']}")
-    except Exception as e:
-        print(f"[WARN] sanitize_triads not available or failed: {e}")
-
+    clon = np.zeros(ntri)
+    clat = np.zeros(ntri)
     for jj in range(ntri):
         trilats = savelats[indtri[jj, :]]
         trilons = savelons[indtri[jj, :]]
@@ -757,22 +800,6 @@ def run_aeluma_for_date(year, month, day, data_folder, project_folder, seismicfl
                 print(f"[INFO] Removed existing file before recreating")
             except (OSError, PermissionError) as e:
                 raise ValueError(f"Cannot overwrite existing file {fname}: {e}")
-    
-    # Sanitize triads before writing (remove degenerate & duplicate triads)
-    try:
-        from lib.sanitize_triads import sanitize_triads
-        indtri_orig = indtri.copy()
-        indtri_sanitized, sanitize_report = sanitize_triads(indtri, len(savelats), savelats, savelons, min_area_m2=0.0)
-        if indtri_sanitized.shape[0] != indtri.shape[0]:
-            # Backup original triad indices
-            backup_file = os.path.join(output_dir, f'triadsraw_{date_str}_flag{seismicflag}.orig_indtri.npy')
-            np.save(backup_file, indtri_orig)
-            print(f"[INFO] Backed up original triad indices to {backup_file}")
-            indtri = indtri_sanitized
-            ntri = indtri.shape[0]
-            print(f"[INFO] Sanitized triads: original {sanitize_report['original_count']} -> {sanitize_report['final_count']}")
-    except Exception as e:
-        print(f"[WARN] sanitize_triads not available or failed: {e}")
 
     # Calculate expected file size with actual detection data
     expected_size = (
@@ -842,7 +869,8 @@ def run_aeluma_for_date(year, month, day, data_folder, project_folder, seismicfl
             };
             
             for matrix_name, matrix_data in matrix_dict.items():
-                matrix_bytes = np.array(matrix_data, dtype=np.float32).tobytes()
+                # Write in Fortran (column-major) order to match MATLAB and read_rawTriads_simple
+                matrix_bytes = np.array(matrix_data, dtype=np.float32).tobytes(order='F')
                 bytes_written = fid.write(matrix_bytes)
                 print(f"[DEBUG]   Wrote {matrix_name}: {matrix_data.shape} ({bytes_written} bytes)")
         
@@ -1318,6 +1346,12 @@ def main():
                        help='Generate network visualization plots and save to YYYYMMDD folders')
     parser.add_argument('--overwrite', action='store_true',
                         help='Allow overwriting existing output files (default: False)')
+    parser.add_argument('--rmin', type=float, default=None,
+                       help='Override station culling minimum pairwise distance in km (default depends on seismicflag)')
+    parser.add_argument('--rtmx', type=float, default=None,
+                       help='Override maximum triad side length in km (default: 1000 km)')
+    parser.add_argument('--cull-debug', action='store_true',
+                       help='Verbose logging during station culling (print removed stations and distances)')
     args = parser.parse_args()
 
     # Configuration
@@ -1325,6 +1359,9 @@ def main():
     seismicflag = args.seismicflag
     makeplots = args.makeplots
     overwrite = args.overwrite
+    rmin_override = args.rmin
+    rtmx_override = args.rtmx
+    cull_debug = args.cull_debug
 
     # Optional pre-flight dependency check (helps detect broken environments before launching many workers)
     if not args.skip_deps_check:
@@ -1434,7 +1471,7 @@ def main():
 
             # Submit all jobs in this batch
             for folder, _ in remaining_jobs:
-                job = pool.apply_async(process_single_date, args=(folder, project_folder, seismicflag, makeplots, overwrite, per_job_logs))
+                job = pool.apply_async(process_single_date, args=(folder, project_folder, seismicflag, makeplots, overwrite, per_job_logs, rmin_override, cull_debug, rtmx_override))
                 jobs_mp.append((folder, job))
 
             print(f"[MAIN] Submitted {len(jobs_mp)} jobs to worker pool")

@@ -26,9 +26,18 @@ except Exception:
     Line2D = None
 
 from lib import *
+from lib.flagStragglers import flagStragglers
+from lib.jul2cal import jul2cal
+from lib.jday import jday
+from lib.epoch import epoch
 from lib.read_rawTriads_simple import read_rawTriads
 from lib.quality import compute_quality
 from lib.triad_utils import count_unique_tri_footprints
+from lib.grid_AzRange import grid_AzRange
+from lib.Count_group2 import Count_group2
+from lib.grid_Search import grid_Search
+from lib.flagLoners import flagLoners
+from lib.clumpiness import clumpiness
 
 def create_detection_map(stalats1, stalons1, detectv, olat=None, olon=None, title_suffix=""):
     """Create detection map with appropriate projection for AELUMA_driver2"""
@@ -171,6 +180,38 @@ def _load_station_codes_by_coord(folder):
             continue
     return code_map
 
+
+def _find_station_name_from_map(code_map, lat, lon, tol_deg=0.002):
+    """Find a station code by latitude/longitude with tolerance.
+
+    Attempts:
+    - exact 5-decimal match (rounded)
+    - exact 4-decimal match
+    - nearest neighbor within tol_deg (default 0.002 deg ~ 200m)
+    - return None if not found
+    """
+    if code_map is None or len(code_map) == 0:
+        return None
+    key5 = (round(lat, 5), round(lon, 5))
+    if key5 in code_map:
+        return code_map[key5]
+    key4 = (round(lat, 4), round(lon, 4))
+    if key4 in code_map:
+        return code_map[key4]
+    # Nearest neighbor
+    best_key = None
+    best_dist = float('inf')
+    for k in code_map.keys():
+        dk = abs(k[0] - round(lat, 5)) + abs(k[1] - round(lon, 5))
+        if dk < best_dist:
+            best_dist = dk
+            best_key = k
+    if best_key is not None:
+        # Convert to degrees distance quick check (approx)
+        if best_dist <= tol_deg:
+            return code_map[best_key]
+    return None
+
 # Missing variable definitions
 grid_step = 5  # Grid step in km for location searches
 coastlat = np.array([])  # Initialize empty coastline data
@@ -241,6 +282,7 @@ if __name__ == '__main__':
     parser.add_argument('--min-ntri', dest='min_ntri', type=int, default=2,
                         help='Minimum number of triads in cluster to keep a SourceLocs row (default=2)')
     args = parser.parse_args()
+    print(f"[DEBUG] CLI args: date={args.date}, dir1={args.dir1}, seismicflag={args.seismicflag}, year={args.year}, day={args.day}")
     # Minimum triads to keep in output (user can request --min-ntri); default 2 keeps single-triad entries out
     min_ntri = args.min_ntri if args.min_ntri is not None else int(os.environ.get('AELUMA_MIN_NTRI', 2))
 
@@ -263,6 +305,8 @@ if __name__ == '__main__':
             raise ValueError('--date must use YYYYMMDD format')
         requestedYear = int(date_str[0:4])
         month = int(date_str[4:6]); day = int(date_str[6:8])
+        # Convert calendar month/day to Julian day for downstream processing
+        requestedDay = jday(requestedYear, month, day)
     else:
         requestedYear = args.year if args.year is not None else int(os.environ.get('AELUMA_REQUESTED_YEAR', requestedYear))
         requestedDay = args.day if args.day is not None else int(os.environ.get('AELUMA_REQUESTED_DAY', requestedDay))
@@ -401,19 +445,19 @@ elif seismicflag == 5:  # Short-distance high-frequency detection (permissive fo
     coarsegrid = 1        # Coarsest grid
     ifregion = 0
 
-elif seismicflag == 6:  # Distant source detection (400-500 km range)
-    xccut = 0.0           # Allow all cross-correlation values (like flag 5)
-    conscut = 0           # Allow all consecutive detections (like flag 5)
-    velmin = 0.0          # Allow very slow velocities (data shows 0.2-1.0 km/s)
-    velmax = 100          # Allow high velocities (like flag 5)
-    abeamcut = 0          # No abeam cut (like flag 5)
-    celermin = 0.0        # Minimum group velocity
-    celermax = 5.0        # Maximum group velocity (km/s)
-    tdiffcut = 1e6        # Allow very large time differences (like flag 5)
-    mincluster = 1        # Allow clusters of size 1 (like flag 5)
+elif seismicflag == 6:  # Distant source detection (400-500 km range, 1-4 Hz)
+    xccut = 0.4           # Zero-mean envelope correlation cutoff
+    conscut = 0.15        # Triad closure residual limit (triad_taup enforces <= 0.1)
+    velmin = 1.0          # Minimum apparent phase velocity (km/s)
+    velmax = 15.0         # Maximum apparent phase velocity (km/s, crustal to teleseismic P)
+    abeamcut = 0          # No abeam cut
+    celermin = 1.5        # Minimum group velocity (km/s)
+    celermax = 12.0       # Maximum group velocity (km/s, crustal to teleseismic P)
+    tdiffcut = 1e6        # Allow large time differences
+    mincluster = 3        # Require at least 3 consistent triad detections per cluster
     XA = 0                # Minimum cluster radius (km)
     XB = 1000             # Maximum cluster radius (km)
-    Afit = 45             # Azimuth fit window (deg) - wider for distant sources
+    Afit = 35             # Azimuth fit window (deg)
     tincoarse = 120       # Coarse time window (s)
     coarsegrid = 1        # Fine grid (1 degree)
     ifregion = 0
@@ -873,12 +917,20 @@ if ifregion2:
     estlon_grid = np.ceil(estlon * coarsegrid) / coarsegrid
 else:
     # Define region based on detection locations
-    # Extended padding (6°/8°) to allow detection of sources beyond 600 km
+    # Use flag-specific padding just like the multiprocessing driver:
+    #  - For distant source detection (flag 6) use larger lon/lat padding
+    #  - For other flags keep defaults (6° lat, 8° lon)
     if ndetect > 0:
-         sthlat_grid = np.floor(np.min(trilat) * coarsegrid) / coarsegrid - 6.0
-         nthlat_grid = np.ceil(np.max(trilat) * coarsegrid) / coarsegrid + 6.0
-         wstlon_grid = np.floor(np.min(trilon) * coarsegrid) / coarsegrid - 8.0
-         estlon_grid = np.ceil(np.max(trilon) * coarsegrid) / coarsegrid + 8.0
+         if seismicflag == 6:
+             lat_pad = 8.0
+             lon_pad = 30.0
+         else:
+             lat_pad = 6.0
+             lon_pad = 8.0
+         sthlat_grid = np.floor(np.min(trilat) * coarsegrid) / coarsegrid - lat_pad
+         nthlat_grid = np.ceil(np.max(trilat) * coarsegrid) / coarsegrid + lat_pad
+         wstlon_grid = np.floor(np.min(trilon) * coarsegrid) / coarsegrid - lon_pad
+         estlon_grid = np.ceil(np.max(trilon) * coarsegrid) / coarsegrid + lon_pad
     else:
          # Handle case with no detections if needed, though previous checks should prevent this
          sthlat_grid, nthlat_grid, wstlon_grid, estlon_grid = 30, 50, -110, -90 # Default fallback
@@ -1117,6 +1169,29 @@ try:
         print("\nRefined Solutions:")
         print(header_line.strip()) # Print to console as well
 
+        # Prepare station mapping and dedupe set so StationLocs contains one
+        # unique line per station per day (avoid duplicate rows across events).
+        station_code_map = _load_station_codes_by_coord(dir1)
+        # Helper for dedupe key: integers scaled by 1e5 to avoid float equality pitfalls
+        def _coord_key(lat, lon):
+            return (int(round(float(lat) * 1e5)), int(round(float(lon) * 1e5)))
+        written_station_keys = set()
+        # If we have a station inventory (StationXML or dailyinventory.xml),
+        # write its stations to the StationLocs file so users see the full network
+        # (not only those participating in an event). This ensures StationLocs
+        # contains all station codes for the day (e.g., all 14), then event-specific
+        # stations will be deduped below and not re-written.
+        if station_code_map:
+            for (lat_k, lon_k), code in sorted(station_code_map.items()):
+                key = _coord_key(lat_k, lon_k)
+                if key in written_station_keys:
+                    continue
+                try:
+                    fidsta.write(f"{code:8s} {float(lat_k):9.4f} {float(lon_k):9.4f}\n")
+                except Exception:
+                    fidsta.write(f"{code:8s} {float(lat_k):9.4f} {float(lon_k):9.4f}\n")
+                written_station_keys.add(key)
+
         # Loop through the sorted clusters
         for mm in range(ncluster):
             print(f"\n--- Refining Cluster {mm + 1} of {ncluster} ---")
@@ -1337,17 +1412,50 @@ try:
             fidall.write(out_format_file)
 
             # Print station locations for this event to station file
-            # Determine station codes for this day from StationXML if possible
-            station_code_map = _load_station_codes_by_coord(dir1)
             for kk in range(ndetsta):
-                key = (round(detstalat[kk], 5), round(detstalon[kk], 5))
-                station_name = station_code_map.get(key, f"STA{kk+1}")
+                key = _coord_key(detstalat[kk], detstalon[kk])
+                if key in written_station_keys:
+                    continue
+                # Prefer tolerant lookup of station code from inventory; else, default to STA#
+                try:
+                    station_code = _find_station_name_from_map(station_code_map, detstalat[kk], detstalon[kk])
+                except Exception:
+                    station_code = None
+                station_name = station_code if station_code is not None else f"STA{kk+1}"
                 fidsta.write(f"{station_name:8s} {detstalat[kk]:9.4f} {detstalon[kk]:9.4f}\n")
+                written_station_keys.add(key)
 
             print(f'[INFO] Refined solution found in {time.time() - start_time_refine:.2f} seconds')
 
         # End loop over clusters (mm)
         print(f'\n[INFO] Finished processing {ncluster} clusters for date {date_str}.')
+
+        # Final deduplication pass for the StationLocs file: rewrite unique station rows
+        try:
+            # Close the file then re-open for reading to avoid read-mode errors
+            fidsta.close()
+            with open(fname_stationlocs, 'r') as _f:
+                lines = _f.readlines()
+            header = lines[0] if len(lines) > 0 else None
+            entries = lines[1:]
+            seen = set(); unique_lines = []
+            for ln in entries:
+                parts = ln.strip().split()
+                if len(parts) < 3:
+                    continue
+                key = _coord_key(float(parts[1]), float(parts[2]))
+                if key in seen:
+                    continue
+                seen.add(key)
+                unique_lines.append(ln)
+            # Reopen file and write header + unique lines
+            with open(fname_stationlocs, 'w') as fidsta_re:
+                fidsta_re.write(header)
+                for ln in unique_lines:
+                    fidsta_re.write(ln)
+            print(f"[INFO] Rewrote StationLocs deduplicated file: {fname_stationlocs}\n")
+        except Exception as e:
+            print(f"[WARN] Could not rewrite deduplicated StationLocs file: {e}")
 
 # --- End of 'with open' blocks for output files ---
 except IOError as e:

@@ -585,7 +585,7 @@ tcorr = tjday - t0
 
 jstat = 0
 nstat = len(stas)  # Update nstat to match current stations
-datadec = np.empty((nstat,86400))
+datadec = np.zeros((nstat, int(round(86400 * fsenv))))
 savelats = np.empty((nstat))
 savelons = np.empty((nstat))
 
@@ -954,17 +954,17 @@ with open(fname, 'wb') as fid:
         fid.write(indtri_write.tobytes())
     fid.write(np.array(fband, dtype=np.float32).tobytes())
 
-    # tau-p outputs
+    # tau-p outputs (written in Fortran/column-major order to match MATLAB & read_rawTriads_simple)
     fid.write(struct.pack('f', mwin))
     fid.write(np.array(tt, dtype=np.float32).tobytes())
-    fid.write(np.array(velsave, dtype=np.float32).tobytes())
-    fid.write(np.array(azsave, dtype=np.float32).tobytes())
-    fid.write(np.array(xcsave, dtype=np.float32).tobytes())
-    fid.write(np.array(rmssave, dtype=np.float32).tobytes())
-    fid.write(np.array(asave, dtype=np.float32).tobytes())
-    fid.write(np.array(tritsum, dtype=np.float32).tobytes())
-    fid.write(np.array(ttbeam, dtype=np.float32).tobytes())
-    fid.write(np.array(ampbeam, dtype=np.float32).tobytes())
+    fid.write(np.array(velsave, dtype=np.float32).tobytes(order='F'))
+    fid.write(np.array(azsave, dtype=np.float32).tobytes(order='F'))
+    fid.write(np.array(xcsave, dtype=np.float32).tobytes(order='F'))
+    fid.write(np.array(rmssave, dtype=np.float32).tobytes(order='F'))
+    fid.write(np.array(asave, dtype=np.float32).tobytes(order='F'))
+    fid.write(np.array(tritsum, dtype=np.float32).tobytes(order='F'))
+    fid.write(np.array(ttbeam, dtype=np.float32).tobytes(order='F'))
+    fid.write(np.array(ampbeam, dtype=np.float32).tobytes(order='F'))
 
 print('[INFO] END: clearing variables - velsave azsave tritsum matrices etc')
 

@@ -19,8 +19,7 @@ def test_driver2_cli_flags():
     cmd = [sys.executable, script,
            '--project-folder', os.path.dirname(__file__),
            '--dirname', '20131007',
-           '--year', '2013',
-           '--day', '280',
+            '--date', '20131007',
            '--seismic-flag', '3',
            '--makeplots', '0'
            ]
@@ -41,7 +40,13 @@ def test_driver2_cli_flags():
         print(f"[FAIL] AELUMA_driver2.py failed with exit code {proc.returncode}")
         return False
 
-    print("[PASS] AELUMA_driver2.py returned 0 with CLI flags")
+    # Confirm that the driver recognized the date we passed via --date
+    if 'Processing date: 20131007' in proc.stdout:
+        print("[PASS] AELUMA_driver2.py returned 0 and recognized --date flag")
+    else:
+        print("[FAIL] AELUMA_driver2.py did not use the provided --date flag as expected")
+        print(proc.stderr)
+        return False
     return True
 
 if __name__ == '__main__':

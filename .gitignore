@@ -16,7 +16,6 @@ dist/
 Downloads/
 eggs/
 .eggs/
-lib/
 lib64/
 parts/
 sdist/
@@ -41,38 +40,44 @@ coverage.xml
 htmlcov/
 .pytest_cache/
 
-# IDEs
+# IDEs & OS
 .idea/
 .vscode/
 *.sublime-project
 *.sublime-workspace
-
-# Jupyter
 .ipynb_checkpoints
-
-# OS files
 .DS_Store
 Thumbs.db
 
-# Plot outputs and heavy generated artifacts (ignored for GitHub)
-# High-level pattern: ignore generated plot directories and export folders
+# Generated plots, images, PDFs, archives, and heavy diagnostic outputs
+*.png
+*.pdf
+*.zip
+triad_plots/
 triad_plots_*/
 event_plots_*/
+best_plots_*/
+plots_*/
+gallery_*/
+diag_out/
 */triad_plots_*/
 */event_plots_*/
 */plots/
 */outputs/
 */results/
-heatmaps_contact_sheet.pdf
+manuscript_overleaf/
+manuscript2_slow_lp/
+pubs/
 
-# Ignore most plotting helper scripts (uncomment to keep them checked-in)
-scripts/plot_*.py
-
-# Large CSV outputs / aggregates (optional - adjust if you want to keep some)
+# Large intermediate / aggregated CSV and text dumps
+flag6_*.csv
 *_filtered.csv
 *_unique.csv
 *_combined_*.csv
-
-# Temporary files
+aggregated_sources_*.csv
+selected_events_*.csv
+test_triad_summary_*.csv
+temp.*
 *.tmp
 *.bak
+*.log

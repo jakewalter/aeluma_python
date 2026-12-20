@@ -182,41 +182,54 @@ def read_coarse_locations(day_folders, seismicflag):
     """Reads all coarse locations from CoarseLocs files (lat, lon, min_ax, maj_ax, ang, vslow)."""
     coarse_sources = []
     for day_folder in day_folders:
-        search_path = os.path.join(day_folder, f"CoarseLocs_*_flag{seismicflag}.txt")
-        coarse_files = glob.glob(search_path)
+        # Accept multiple historical filename variants (CoarseLocs_*, CoarseLocations_*)
+        patterns = [f"CoarseLocs_*_flag{seismicflag}.txt", f"CoarseLocations_*_flag{seismicflag}.txt", f"Coarse_*_flag{seismicflag}.txt"]
+        coarse_files = []
+        for p in patterns:
+            coarse_files.extend(glob.glob(os.path.join(day_folder, p)))
+        # ensure unique
+        coarse_files = sorted(set(coarse_files))
         print(f"[DEBUG] Searching for coarse files in {day_folder}: {coarse_files}")
         for coarse_file in coarse_files:
             try:
-                # Try to read: Lat, Lon, EMinAx, EMajAx, ElAngl, Vslow and optionally nTri
-                # Similar logic to read_source_locations: try several candidate indices for nTri
-                candidate_indices = [16, 13, 14, 15, 12, 17, 18, 19]
+                # We'll try several fallbacks to be permissive about historical file layouts:
+                # 1) files that contain lat, lon, min_ax, maj_ax, ang, vslow (preferred)
+                # 2) files that contain lat, lon and nTri only (fallback)
                 data = None
-                for idx in candidate_indices:
+                # try preferred layout: lat, lon, min_ax, maj_ax, ang, vslow, optional nTri
+                try:
+                    tmp = np.loadtxt(coarse_file, skiprows=1, usecols=(5, 6, 7, 8, 9, 11), ndmin=2)
+                    if tmp.ndim == 1:
+                        tmp = tmp.reshape(1, -1)
+                    # Append nTri column if missing
+                    if tmp.shape[1] == 6:
+                        tmp = np.hstack((tmp, np.full((tmp.shape[0], 1), -1.0)))
+                    data = tmp
+                    print(f"[DEBUG] Read {data.shape[0]} coarse sources (preferred layout) from {coarse_file}")
+                except Exception:
+                    # fallback: parse minimal layout like "Date HH MM SS Lat Lon nTri ..."
                     try:
-                        tmp = np.loadtxt(coarse_file, skiprows=1, usecols=(5, 6, 7, 8, 9, 11, idx), ndmin=2)
-                        last = tmp[:, -1]
-                        finite = np.isfinite(last)
-                        if finite.sum() == 0:
-                            continue
-                        near_int = np.abs(last[finite] - np.round(last[finite])) < 1e-3
-                        if np.count_nonzero(near_int) >= max(1, int(0.5 * finite.sum())):
-                            med = float(np.median(np.abs(last[finite])))
-                            if med > 200:
-                                continue
-                            data = tmp
-                            print(f"[DEBUG] Read {data.shape[0]} coarse sources (nTri at col {idx}) from {coarse_file}")
-                            break
-                    except ValueError:
+                        # Expect at least 6 tokens: Date, HH, MM, SS, Lat, Lon, ... -> read cols 4 and 5
+                        tmp2 = np.loadtxt(coarse_file, skiprows=1, usecols=(4, 5, 6), ndmin=2)
+                        if tmp2.ndim == 1:
+                            tmp2 = tmp2.reshape(1, -1)
+                        # tmp2 columns: lat, lon, nTri (if present)
+                        lat = tmp2[:, 0]
+                        lon = tmp2[:, 1]
+                        # nTri may or may not be present in column 2; if not, set -1
+                        ntri_col = tmp2[:, 2] if tmp2.shape[1] > 2 else np.full(tmp2.shape[0], -1.0)
+                        # construct array with default ellipse and vslow placeholders
+                        min_ax = np.full(lat.shape, 0.1)
+                        maj_ax = np.full(lat.shape, 0.1)
+                        ang = np.full(lat.shape, 0.0)
+                        vslow = np.full(lat.shape, -1.0)
+                        data = np.vstack((lat, lon, min_ax, maj_ax, ang, vslow, ntri_col)).T
+                        print(f"[DEBUG] Read {data.shape[0]} coarse sources (minimal layout) from {coarse_file}")
+                    except Exception:
+                        # Could not parse file - skip with a warning
+                        print(f"Warning: Could not parse coarse file {coarse_file} with either preferred or minimal layout.")
                         continue
-
-                if data is None:
-                    try:
-                        data = np.loadtxt(coarse_file, skiprows=1, usecols=(5, 6, 7, 8, 9, 11), ndmin=2)
-                        data = np.hstack((data, np.full((data.shape[0], 1), -1.0)))
-                        print(f"[DEBUG] Read {data.shape[0]} coarse sources (no nTri) from {coarse_file}")
-                    except ValueError:
-                        raise
-                if data.size > 0:
+                if data is not None:
                     coarse_sources.extend(data)
             except (IOError, StopIteration, ValueError) as e:
                 print(f"Warning: Could not read or parse coarse file {coarse_file}: {e}")
@@ -347,10 +360,11 @@ def create_projection(avg_lat):
 
 
 
-def plot_map(stations, sources, seismicflag, project_folder, no_stations=False, source_dot_size=20, include_zero_vslow=False, color_by_ntri=False):
+def plot_map(stations, sources, seismicflag, project_folder, no_stations=False, source_dot_size=20, include_zero_vslow=False, color_by_ntri=False, output_prefix=None, usgs_matches=None):
     """Creates and saves a map of all stations, sources, and error ellipses.
     
     If color_by_ntri is True, source points will be colored by their nTri value.
+    If output_prefix is set, uses that instead of default 'antarctic_aggregated_map_flag{seismicflag}'.
     """
     if sources.size == 0:
         print(f"No source locations found for seismicflag {seismicflag}. Cannot generate plot.")
@@ -527,8 +541,7 @@ def plot_map(stations, sources, seismicflag, project_folder, no_stations=False, 
                                            edgecolor='darkorange', 
                                            label=f'Error Ellipses ({ellipse_count})'))
 
-    if legend_elements:
-        ax.legend(handles=legend_elements, loc='upper left', framealpha=0.9, fontsize=10)
+    # We'll create the legend including overlays after we've added optional overlays (USGS, invalid vslow)
 
     # Set title
     signal_types = {0: 'Infrasound', 1: 'Seismic', 3: 'Surface Wave', 4: 'Surface Wave (Alt)'}
@@ -538,12 +551,10 @@ def plot_map(stations, sources, seismicflag, project_folder, no_stations=False, 
     
     ax.set_title(title, fontsize=14, pad=20)
     
-    output_filename = os.path.join(project_folder, f'antarctic_aggregated_map_flag{seismicflag}.png')
-    plt.savefig(output_filename, dpi=300, bbox_inches='tight', facecolor='white')
-    plt.close(fig)
-    print(f"Antarctic-focused map saved to {output_filename}")
-    print(f"Plotted {source_count} sources, {len(stations) if stations.size > 0 else 0} stations, {ellipse_count} ellipses")
-
+    if output_prefix:
+        output_filename = os.path.join(project_folder, f'{output_prefix}_map.png')
+    else:
+        output_filename = os.path.join(project_folder, f'antarctic_aggregated_map_flag{seismicflag}.png')
     # If we're including zero/invalid vslow events for inspection, plot them as faint red x
     if include_zero_vslow:
         invalid_vslow = []
@@ -559,6 +570,63 @@ def plot_map(stations, sources, seismicflag, project_folder, no_stations=False, 
             invalid = np.array(invalid_vslow)
             ax.scatter(invalid[:, 0], invalid[:, 1], c='red', marker='x', s=20, transform=ccrs.PlateCarree(), zorder=7, label='vslow<=0 (shown)')
             print(f"Also plotted {invalid.shape[0]} events with vslow<=0 as red X markers for inspection")
+
+    # Overlay USGS match locations (if provided) - show as squares
+    if usgs_matches and len(usgs_matches) > 0:
+        try:
+            umatch_lats = []
+            umatch_lons = []
+            for r in usgs_matches:
+                try:
+                    if isinstance(r, dict):
+                        matched = r.get('usgs_match') if 'usgs_match' in r else True
+                        lat = float(r.get('lat')) if 'lat' in r else None
+                        lon = float(r.get('lon')) if 'lon' in r else None
+                    else:
+                        matched = True
+                        lat = float(r[3]) if len(r) > 3 else None
+                        lon = float(r[4]) if len(r) > 4 else None
+                    if matched and lat is not None and lon is not None:
+                        umatch_lats.append(lat)
+                        umatch_lons.append(lon)
+                except Exception:
+                    continue
+            if umatch_lats:
+                # Optionally annotate events by color/marker but for now use magenta squares
+                ax.scatter(umatch_lons, umatch_lats, c='magenta', marker='s', s=100, transform=ccrs.PlateCarree(), zorder=8, edgecolors='black', linewidth=1, label='USGS match')
+                print(f"Overlayed {len(umatch_lats)} USGS matches on the map")
+                # Print a short summary by matched phase if available
+                try:
+                    phase_counts = {}
+                    for r in usgs_matches:
+                        mp = r.get('matched_phase') if isinstance(r, dict) else ''
+                        if mp is None or mp == '':
+                            mp = 'unknown'
+                        phase_counts[mp] = phase_counts.get(mp, 0) + 1
+                    print(f"USGS matched event phase counts: {phase_counts}")
+                except Exception:
+                    pass
+        except Exception as e:
+            print(f"[WARN] Could not overlay USGS matches: {e}")
+
+    # Add any optional overlay legend entries
+    try:
+        if 'invalid' in locals() and invalid.size > 0:
+            legend_elements.append(plt.scatter([], [], c='red', marker='x', s=20, label='vslow<=0 (shown)'))
+        if 'umatch_lats' in locals() and len(umatch_lats) > 0:
+            legend_elements.append(plt.scatter([], [], c='magenta', marker='s', s=100, label='USGS match'))
+    except Exception:
+        pass
+
+    if legend_elements:
+        ax.legend(handles=legend_elements, loc='upper left', framealpha=0.9, fontsize=10)
+
+    plt.savefig(output_filename, dpi=300, bbox_inches='tight', facecolor='white')
+    plt.close(fig)
+    print(f"Antarctic-focused map saved to {output_filename}")
+    print(f"Plotted {source_count} sources, {len(stations) if stations.size > 0 else 0} stations, {ellipse_count} ellipses")
+
+    # Done - image saved & closed above
 
 def plot_stationxml(filename, output_png):
     """Plot stations from a StationXML file as black symbols with unfilled ellipses."""
@@ -662,22 +730,29 @@ def plot_coarse_map(coarse_sources, seismicflag, project_folder):
             pass
     ax.gridlines(draw_labels=True, dms=True, x_inline=False, y_inline=False, alpha=0.5)
 
-    # Calculate velocities from slowness values for color coding
+    # Split into sources with valid vslow (for color) and those without (plot as black dots)
     velocities = []
     valid_sources = []
+    no_vslow_sources = []
     for idx, src in enumerate(coarse_sources):
-        if len(src) not in (6, 7, 8):
+        if len(src) < 6:
             print(f"[DEBUG] Skipping malformed coarse source at index {idx}: {src}")
             continue
-        lat, lon, min_ax, maj_ax, ang, vslow = src[:6]
-        if np.isnan([lat, lon, min_ax, maj_ax, ang, vslow]).any() or vslow <= 0:
+        lat, lon, min_ax, maj_ax, ang = src[:5]
+        vslow = src[5] if len(src) > 5 else -1
+        # Always record the source; use vslow to decide coloring
+        if np.isnan(lat) or np.isnan(lon):
             print(f"[DEBUG] Skipping invalid coarse source at index {idx}: {src}")
             continue
-        velocity = 1.0 / vslow if vslow > 0 else 0
-        velocities.append(velocity)
-        valid_sources.append(src)
-    velocities = np.array(velocities)
-    valid_sources = np.array(valid_sources)
+        if np.isfinite(vslow) and vslow > 0:
+            velocity = 1.0 / vslow
+            velocities.append(velocity)
+            valid_sources.append(src)
+        else:
+            no_vslow_sources.append(src)
+    velocities = np.array(velocities) if velocities else np.array([])
+    valid_sources = np.array(valid_sources) if valid_sources else np.array([])
+    no_vslow_sources = np.array(no_vslow_sources) if no_vslow_sources else np.array([])
     if velocities.size > 0:
         import matplotlib.cm as cm
         import matplotlib.colors as colors
@@ -741,7 +816,8 @@ def plot_coarse_map(coarse_sources, seismicflag, project_folder):
     print(f"Antarctic coarse map saved to {output_filename}")
     if velocities.size > 0:
         print(f"Coarse velocity statistics: min={np.min(velocities):.2f}, max={np.max(velocities):.2f}, mean={np.mean(velocities):.2f} km/s")
-    print(f"Plotted {len(valid_sources)} coarse sources, {ellipse_count} ellipses (no stations)")
+    total_plotted = len(valid_sources) + len(no_vslow_sources)
+    print(f"Plotted {total_plotted} coarse sources ({len(valid_sources)} with vslow), {ellipse_count} ellipses (no stations)")
 
 
 def main():
@@ -767,9 +843,14 @@ def main():
     parser.add_argument('--source_dot_size', type=int, default=20, help='Dot size for source locations (default: 20).')
     parser.add_argument('--color_by_ntri', action='store_true', help='Color source scatter points by nTri value (requires nTri column in data).')
     parser.add_argument('--plot_filtered_map', action='store_true', help='Also generate a map for the filtered aggregated CSV (after quality and vslow filters).')
+    parser.add_argument('--interactive', action='store_true', help='Open an interactive window to select bounding boxes on the filtered map (requires GUI backend).')
+    parser.add_argument('--select_out', type=str, default=None, help='If --interactive or --select_bbox is used, save selected event info to this CSV file')
+    parser.add_argument('--select_bbox', type=str, default=None, help='Non-interactive selection bbox in lon_min,lat_min,lon_max,lat_max format to select events from the filtered CSV and optionally write to --select_out')
+    parser.add_argument('--usgs_match_csv', type=str, default=None, help='Optional CSV with USGS match info (from scripts/postprocess_usgs_matches.py) to overlay matches as squares.')
     parser.add_argument('--exclude_grid_edge', action='store_true', help='Exclude events where solution hit edge of search grid (gridFit=1). These are often unreliable.')
     parser.add_argument('--max_distance_km', type=float, default=None, help='Maximum distance (km) from array center to accept. Events farther away are filtered out.')
     parser.add_argument('--array_center', type=str, default=None, help='Array center as "lat,lon" (e.g., "-77.5,-103.5"). Required if --max_distance_km is set.')
+    parser.add_argument('--output_prefix', type=str, default=None, help='Prefix for output filenames (e.g., "flag6_nofilter" produces flag6_nofilter_sources.csv). If not set, uses default naming.')
     args = parser.parse_args()
 
     # Use StationXML for stations if provided, else use text files
@@ -801,7 +882,38 @@ def main():
         day_folders = get_day_folders(args.project_folder)
         sources = read_source_locations(day_folders, args.seismicflag)
 
-    plot_map(stations, sources, args.seismicflag, args.project_folder, no_stations=args.no_stations, source_dot_size=args.source_dot_size, include_zero_vslow=args.plot_include_zero_vslow, color_by_ntri=args.color_by_ntri)
+    # Try to load USGS matches if requested
+    usgs_matches = None
+    if args.usgs_match_csv:
+        if os.path.exists(args.usgs_match_csv):
+            try:
+                with open(args.usgs_match_csv, 'r') as f:
+                    reader = csv.DictReader(f)
+                    rows = []
+                    for r in reader:
+                        # Only include rows where usgs_match is true
+                        um = str(r.get('usgs_match', '')).lower()
+                        if um in ('true', '1', 't', 'yes', 'y'):
+                            # lat/lon are columns named 'lat' and 'lon' per script output
+                            try:
+                                lat = float(r.get('lat'))
+                                lon = float(r.get('lon'))
+                            except Exception:
+                                # If lat/ lon missing use usgs_lat/usgs_lon if present
+                                try:
+                                    lat = float(r.get('usgs_lat'))
+                                    lon = float(r.get('usgs_lon'))
+                                except Exception:
+                                    continue
+                            rows.append({'lat': lat, 'lon': lon, 'usgs_id': r.get('usgs_id'), 'usgs_mag': r.get('usgs_mag'), 'matched_phase': r.get('matched_phase', ''), 'arrival_diff_sec': r.get('arrival_diff_sec', '')})
+                    usgs_matches = rows
+                    print(f"Loaded {len(rows)} USGS matches from {args.usgs_match_csv}")
+            except Exception as e:
+                print(f"Warning: Could not read USGS matches CSV {args.usgs_match_csv}: {e}")
+        else:
+            print(f"USGS matches CSV not found: {args.usgs_match_csv}")
+
+    plot_map(stations, sources, args.seismicflag, args.project_folder, no_stations=args.no_stations, source_dot_size=args.source_dot_size, include_zero_vslow=args.plot_include_zero_vslow, color_by_ntri=args.color_by_ntri, output_prefix=args.output_prefix, usgs_matches=usgs_matches)
 
     # --- New behavior: write aggregated CSVs for sources so user can inspect combined locations ---
     try:
@@ -811,7 +923,10 @@ def main():
             if src_array.ndim == 1:
                 src_array = src_array.reshape(1, -1)
 
-            out_all = os.path.join(args.project_folder, f'aggregated_sources_flag{args.seismicflag}.csv')
+            # Determine output prefix for CSV files
+            csv_prefix = args.output_prefix if args.output_prefix else f'aggregated_sources_flag{args.seismicflag}'
+            
+            out_all = os.path.join(args.project_folder, f'{csv_prefix}.csv')
             header = 'lat,lon,emin_ax,emaj_ax,el_ang,vslow,nTri,gridFit'
             # Save the raw aggregated list
             np.savetxt(out_all, src_array, delimiter=',', header=header, comments='', fmt='%.6f')
@@ -820,7 +935,7 @@ def main():
             # Also write a deduplicated CSV (rounded to 6 decimals to merge near-identical entries)
             rounded = np.round(src_array, 6)
             unique_rows = np.unique(rounded, axis=0)
-            out_unique = os.path.join(args.project_folder, f'aggregated_sources_unique_flag{args.seismicflag}.csv')
+            out_unique = os.path.join(args.project_folder, f'{csv_prefix}_unique.csv')
             np.savetxt(out_unique, unique_rows, delimiter=',', header=header, comments='', fmt='%.6f')
             print(f"Wrote deduplicated aggregated sources CSV: {out_unique} ({unique_rows.shape[0]} unique rows)")
         else:
@@ -918,7 +1033,7 @@ def main():
                         v_units_col.append(v_units)
                         v_scaled_col.append(v_scaled)
                     filtered = np.array(keep) if keep else np.empty((0, src_aug.shape[1]))
-                out_filtered = os.path.join(args.project_folder, f'aggregated_sources_flag{args.seismicflag}_filtered.csv')
+                out_filtered = os.path.join(args.project_folder, f'{csv_prefix}_filtered.csv')
                 # Prepare filtered CSV output. If the user requested vslow phase acceptance
                 # we append columns that describe the vslow scaled value, units and QC reason.
                 if need_vslow_check:
@@ -962,20 +1077,114 @@ def main():
                 if args.plot_filtered_map:
                     try:
                         import shutil
-                        base_map = os.path.join(args.project_folder, f'antarctic_aggregated_map_flag{args.seismicflag}.png')
-                        # If base_map exists, copy it to preserve the vslow>0 map (first map output)
-                        if os.path.exists(base_map):
-                            preserved = os.path.join(args.project_folder, f'antarctic_aggregated_map_flag{args.seismicflag}_vslowpos.png')
-                            shutil.copyfile(base_map, preserved)
-                            print(f"Preserved base map as {preserved}")
-                        # Now plot filtered sources into the standard filename (overwrites), then move to a clear name
+                        # Use the filtered prefix for the map if output_prefix is set
+                        filtered_prefix = f'{csv_prefix}_filtered' if args.output_prefix else None
                         # Pass full filtered array (or at least 7 columns) to include nTri for color_by_ntri
                         filtered_for_plot = filtered if filtered.shape[1] >= 7 else filtered[:, :6]
-                        plot_map(stations, filtered_for_plot, args.seismicflag, args.project_folder, no_stations=args.no_stations, source_dot_size=args.source_dot_size, include_zero_vslow=False, color_by_ntri=args.color_by_ntri)
-                        filtered_name = os.path.join(args.project_folder, f'antarctic_aggregated_map_flag{args.seismicflag}_vslowfiltered.png')
-                        if os.path.exists(base_map):
-                            shutil.move(base_map, filtered_name)
-                            print(f"Wrote filtered map to {filtered_name}")
+                        plot_map(stations, filtered_for_plot, args.seismicflag, args.project_folder, no_stations=args.no_stations, source_dot_size=args.source_dot_size, include_zero_vslow=False, color_by_ntri=args.color_by_ntri, output_prefix=filtered_prefix)
+                        print(f"Wrote filtered map")
+
+                        # If user requested a non-interactive bbox selection, perform it now
+                        if args.select_bbox:
+                            try:
+                                parts = [float(x) for x in args.select_bbox.split(',')]
+                                if len(parts) != 4:
+                                    raise ValueError('Expected 4 comma-separated values')
+                                lon_min, lat_min, lon_max, lat_max = parts
+                                lons = filtered_for_plot[:, 1]
+                                lats = filtered_for_plot[:, 0]
+                                inds = np.where((lons >= lon_min) & (lons <= lon_max) & (lats >= lat_min) & (lats <= lat_max))[0]
+                                if inds.size == 0:
+                                    print('[INFO] select_bbox found no events in the specified box.')
+                                else:
+                                    print(f'[INFO] select_bbox selected {len(inds)} events')
+                                    rows_out = []
+                                    for ii in inds:
+                                        r = filtered_for_plot[ii]
+                                        lat, lon = float(r[0]), float(r[1])
+                                        emin, emaj, elang, vslow = [float(xx) for xx in r[2:6]]
+                                        ntri = int(r[6]) if r.shape[0] > 6 else -1
+                                        gridfit = int(r[7]) if r.shape[0] > 7 else 0
+                                        rows_out.append({'lat': lat, 'lon': lon, 'emin': emin, 'emaj': emaj, 'el_ang': elang, 'vslow': vslow, 'nTri': ntri, 'gridFit': gridfit})
+                                    if args.select_out:
+                                        import csv as _csv
+                                        with open(args.select_out, 'w', newline='') as fh:
+                                            w = _csv.DictWriter(fh, fieldnames=['lat','lon','emin','emaj','el_ang','vslow','nTri','gridFit'])
+                                            w.writeheader()
+                                            for rr in rows_out:
+                                                w.writerow(rr)
+                                        print(f'[INFO] Wrote selection to {args.select_out}')
+                            except Exception as e:
+                                print(f'[WARN] Could not parse or apply --select_bbox: {e}')
+
+                        # If interactive selection requested, open a GUI drawing window (if backend available)
+                        if args.interactive:
+                            try:
+                                # Try to switch to an interactive backend (best-effort)
+                                try:
+                                    plt.switch_backend('TkAgg')
+                                except Exception:
+                                    try:
+                                        plt.switch_backend('Qt5Agg')
+                                    except Exception:
+                                        pass
+                                if filtered_for_plot.size == 0:
+                                    print('[INFO] No filtered points to interact with.')
+                                else:
+                                    from matplotlib.widgets import RectangleSelector
+                                    fig, ax = plt.subplots(figsize=(10, 8))
+                                    lons = filtered_for_plot[:, 1]
+                                    lats = filtered_for_plot[:, 0]
+                                    sc = ax.scatter(lons, lats, c='C1', s=args.source_dot_size)
+                                    ax.set_title('Filtered sources — draw rectangle to select (close window or press ESC to finish)')
+                                    ax.set_xlabel('Longitude'); ax.set_ylabel('Latitude')
+
+                                    def onselect(eclick, erelease):
+                                        x1, y1 = eclick.xdata, eclick.ydata
+                                        x2, y2 = erelease.xdata, erelease.ydata
+                                        xmin, xmax = min(x1, x2), max(x1, x2)
+                                        ymin, ymax = min(y1, y2), max(y1, y2)
+                                        inds = np.where((lons >= xmin) & (lons <= xmax) & (lats >= ymin) & (lats <= ymax))[0]
+                                        if inds.size == 0:
+                                            print('[INFO] No events in selection.')
+                                            return
+                                        print(f'[INFO] Selected {len(inds)} events:')
+                                        rows_out = []
+                                        for ii in inds:
+                                            r = filtered_for_plot[ii]
+                                            lat, lon = float(r[0]), float(r[1])
+                                            emin, emaj, elang, vslow = [float(xx) for xx in r[2:6]]
+                                            ntri = int(r[6]) if r.shape[0] > 6 else -1
+                                            gridfit = int(r[7]) if r.shape[0] > 7 else 0
+                                            out = {'lat': lat, 'lon': lon, 'emin': emin, 'emaj': emaj, 'el_ang': elang, 'vslow': vslow, 'nTri': ntri, 'gridFit': gridfit}
+                                            print(out)
+                                            rows_out.append(out)
+                                        if args.select_out:
+                                            import csv as _csv
+                                            with open(args.select_out, 'w', newline='') as fh:
+                                                w = _csv.DictWriter(fh, fieldnames=['lat','lon','emin','emaj','el_ang','vslow','nTri','gridFit'])
+                                                w.writeheader()
+                                                for rr in rows_out:
+                                                    w.writerow(rr)
+                                            print(f'[INFO] Wrote selection to {args.select_out}')
+
+                                    # Create RectangleSelector with compatibility across Matplotlib versions
+                                    try:
+                                        toggle_selector = RectangleSelector(ax, onselect, drawtype='box', useblit=True, button=[1], minspanx=5, minspany=5, spancoords='data')
+                                        print('[DEBUG] RectangleSelector created using drawtype param')
+                                    except TypeError:
+                                        try:
+                                            toggle_selector = RectangleSelector(ax, onselect, useblit=True, button=[1], minspanx=5, minspany=5, spancoords='data')
+                                            print('[DEBUG] RectangleSelector created using fallback (no drawtype)')
+                                        except TypeError:
+                                            try:
+                                                toggle_selector = RectangleSelector(ax, onselect)
+                                                print('[DEBUG] RectangleSelector created using minimal signature')
+                                            except Exception:
+                                                raise
+                                    plt.show()
+                            except Exception as e:
+                                print(f'[WARN] Could not open interactive selection: {e}')
                     except Exception as e:
                         print(f"Warning: could not plot filtered map: {e}")
             except Exception as e:

@@ -1,0 +1,22 @@
+AELUMA Triad-Based Detection Technique
+
+The AELUMA technique uses arrays of three-station triads to detect and locate infrasonic and seismic events through coherent signal analysis. Each triad forms a small-aperture array where the spatial configuration enables beamforming to determine the back-azimuth and apparent velocity (or slowness) of incoming wavefronts. For a plane wave arriving at stations $i$, $j$, and $k$ within a triad, the relative time delays are given by:
+
+$$
+\Delta t_{ij} = \frac{\mathbf{s} \cdot \Delta \mathbf{r}_{ij}}{c} = \frac{1}{v_{\text{app}}} \left[ \sin(\theta) \Delta x_{ij} + \cos(\theta) \Delta y_{ij} \right]
+$$
+
+where $\mathbf{s}$ is the slowness vector, $\Delta \mathbf{r}_{ij}$ is the position vector between stations $i$ and $j$, $\theta$ is the back-azimuth, and $v_{\text{app}}$ is the apparent velocity across the array. By cross-correlating envelope or filtered waveforms between station pairs, the observed time delays $\Delta t_{ij}^{\text{obs}}$ are estimated, and a grid search over azimuth and slowness space identifies the optimal beam parameters that maximize coherence across the triad.
+
+Events are detected when multiple triads observe coherent arrivals within spatially and temporally consistent windows. For each triad detection at time $t_0$ with back-azimuth $\theta$ and apparent velocity $v_{\text{app}}$, a coarse source location grid is constructed, and the predicted arrival time at each grid point $(x, y)$ is:
+
+$$
+t_{\text{pred}}(x, y) = t_0 - \frac{d(x, y)}{v_{\text{app}}}
+$$
+
+where $d(x, y)$ is the great-circle distance from the grid point to the triad centroid. Detections from different triads are clustered if their predicted source locations and origin times are consistent within tolerance thresholds (typically $\Delta t < 30$–$120$ s and spatial separation $< 50$–$200$ km, depending on the seismic flag). The clustering algorithm iteratively identifies the densest spatially-coherent group of detections, refines the hypocenter using least-squares fitting of arrival times and back-azimuths, and applies quality metrics including ellipse fitting, velocity-slowness scatter, and correlation coefficients to validate each event before recording it to the output catalog.
+
+
+Modifications for Flag 6 (Distant Source Detection)
+
+For flag 6, which targets distant seismic sources at ranges of 400–500 km, several parameter adjustments are made to optimize detection sensitivity and geometric constraints. The frequency band is set to 1–4 Hz to capture teleseismic body waves, and the minimum station spacing ($r_{\text{min}}$) is reduced to 4–5 km to accommodate closely-spaced Antarctic arrays while maintaining sufficient aperture for azimuth discrimination. The maximum triad side length is restricted to 30–50 km to ensure compact geometries that avoid spurious cross-array detections, and the beamforming time window is extended to 300 seconds (5 minutes) to capture the full duration of distant arrivals traveling at typical crustal velocities of 3–6 km/s. The spatial clustering tolerance is relaxed to 200 km and the temporal tolerance to 30 seconds to account for larger location uncertainties at teleseismic distances, and the minimum cluster size is set to require at least 3–5 triads to ensure robust event identification in the presence of regional noise and scattered arrivals.

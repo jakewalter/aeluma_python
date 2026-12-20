@@ -410,7 +410,10 @@ def read_rawTriads(fid, xccut, fcut, Tconscut, vphmin, vphmax, Afit, hr1, hr2):
             tri_lons = stalons[indtri[tri_idx]]
             detectv[0, i] = np.mean(tri_lats)  # trilat
             detectv[1, i] = np.mean(tri_lons)  # trilon
-            detectv[2, i] = tt[time_idx]       # ttsig (time in seconds)
+            # Use beamformed arrival time ttbeam (matching MATLAB read_rawTriads) when valid;
+            # fall back to window center tt only if ttbeam is missing/non-positive
+            tb_val = float(ttbeam[tri_idx, time_idx])
+            detectv[2, i] = tb_val if (np.isfinite(tb_val) and tb_val > 0.0) else float(tt[time_idx])
             detectv[3, i] = ampbeam[tri_idx, time_idx]  # ampsig
             detectv[4, i] = xcsave[tri_idx, time_idx]   # xcorr
             detectv[5, i] = velsave[tri_idx, time_idx]  # phasevel (m/s)
