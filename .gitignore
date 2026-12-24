@@ -81,3 +81,8 @@ temp.*
 *.tmp
 *.bak
 *.log
+all_ant/data/
+
+# third-party catalog (Pena Castro et al.); not redistributed, see all_ant/GEOLAB.md
+all_ant/Antarctic_cat.csv
+all_ant/figures/

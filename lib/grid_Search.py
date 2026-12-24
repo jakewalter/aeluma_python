@@ -32,7 +32,11 @@ from scipy.stats import linregress
 # History:
 #       April 2, 2017  C. de Groot-Hedlin
 #
-def grid_Search(trilat, trilon, azmth, ttsig, testlat, testlon, Afit, iii):
+def grid_Search(trilat, trilon, azmth, ttsig, testlat, testlon, Afit, iii, origin_vref=None, origin_tol=60.0):
+    """origin_vref (km/s, optional): also estimate the origin as median(t - d/origin_vref) over the fitted
+    triads and use it when the free time-distance regression fails or disagrees by more than origin_tol
+    seconds. The free intercept extrapolates a noisy slope across triads up to ~1000 km apart and can move
+    the origin by 100-300 s (all_ant 2016 review against the Pena Castro catalog). Default: off."""
 
     g = Geod(ellps='WGS84')  # Define the WGS84 ellipsoid
     nlon = len(testlon)
@@ -196,6 +200,13 @@ def grid_Search(trilat, trilon, azmth, ttsig, testlat, testlon, Afit, iii):
         besttime = 0
         vslow = 0
         vslowerr = 0
+
+    if origin_vref:
+        sel = jfit if nfit >= 1 else (np.arange(len(kmdist)),)
+        if len(sel[0]):
+            t_fix = float(np.median(sigtimes[sel] - kmdist[sel] / 1000.0 / origin_vref))
+            if nfit < 2 or abs(besttime - t_fix) > origin_tol:
+                besttime = round(t_fix)
 
     # time could be in error for infrasound or seismic because it is assumed that
     # v is constant for the straight line fit

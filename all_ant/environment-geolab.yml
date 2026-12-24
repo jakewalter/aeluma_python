@@ -1,0 +1,23 @@
+# Conda environment for the all_ant catalog workflow (workstation or EarthScope GeoLab).
+#   mamba env create -f all_ant/environment-geolab.yml && conda activate allant
+# beam (github.com/jakewalter/beam) is not packaged: clone it next to aeluma_python (see GEOLAB.md)
+# or point BEAM_DIR at a checkout.
+name: allant
+channels:
+  - conda-forge
+dependencies:
+  - python=3.11
+  - numpy<2.1
+  - scipy
+  - pandas
+  - matplotlib
+  - obspy>=1.4
+  - cartopy
+  - pyproj
+  - geopy
+  - geographiclib
+  - scikit-learn
+  - ipykernel
+  - pip
+  - pip:
+      - earthscope-cli     # EarthScope token: `es login` (refresh: `es user get-access-token`)

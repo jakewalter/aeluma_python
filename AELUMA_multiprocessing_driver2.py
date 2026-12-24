@@ -76,7 +76,7 @@ except Exception:
 from pyproj import Geod
 
 # Add the lib directory to the path
-sys.path.append('/Users/jwalter/aeluma_python')
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from lib.read_rawTriads_simple import read_rawTriads
 from lib.flagStragglers import flagStragglers
 from lib.grid_Search import grid_Search
@@ -881,10 +881,10 @@ def process_single_day_full(args):
             lat_pad = 6.0
             lon_pad = 8.0
         
-        sthlat_grid = np.floor(np.min(trilat) * coarsegrid) / coarsegrid - lat_pad
-        nthlat_grid = np.ceil(np.max(trilat) * coarsegrid) / coarsegrid + lat_pad
-        wstlon_grid = np.floor(np.min(trilon) * coarsegrid) / coarsegrid - lon_pad
-        estlon_grid = np.ceil(np.max(trilon) * coarsegrid) / coarsegrid + lon_pad
+        sthlat_grid = max(-89.5, np.floor(np.min(trilat) * coarsegrid) / coarsegrid - lat_pad)
+        nthlat_grid = min(89.5, np.ceil(np.max(trilat) * coarsegrid) / coarsegrid + lat_pad)
+        wstlon_grid = max(-180.0, np.floor(np.min(trilon) * coarsegrid) / coarsegrid - lon_pad)
+        estlon_grid = min(180.0, np.ceil(np.max(trilon) * coarsegrid) / coarsegrid + lon_pad)
         testlat_vec = np.arange(sthlat_grid, nthlat_grid + grid_step/2, grid_step)
         testlon_vec = np.arange(wstlon_grid, estlon_grid + grid_step/2, grid_step)
         logger.info(f"{folder_name}: Grid search region: lat {sthlat_grid:.1f} to {nthlat_grid:.1f}, lon {wstlon_grid:.1f} to {estlon_grid:.1f}")
@@ -1120,7 +1120,8 @@ def process_single_day_full(args):
                                 cluster_trilat, cluster_trilon,
                                 cluster_azmth, cluster_ttsig,
                                 testlat_fine, testlon_fine, Afit,
-                                np.arange(len(cluster_trilat))
+                                np.arange(len(cluster_trilat)),
+                                origin_vref=analysis_params.get('origin_vref')
                             )
                             if vslow == 0.0:
                                 logger.warning(f"vslow=0 for cluster {mm+1} - invalid regression fit")
@@ -1474,6 +1475,9 @@ def main():
                        help='Generate and save detection plots')
     parser.add_argument('--overwrite', action='store_true',
                        help='Allow overwriting existing output files (default: False)')
+    parser.add_argument('--origin-vref', type=float, default=None,
+                        help='km/s; replace the refined origin by median(t - d/v) when the free time-distance '
+                             'regression fails or disagrees by >60 s (default: off)')
     parser.add_argument('--min-ntri', type=int, default=2,
                        help='Minimum number of triads in cluster to keep a SourceLocs row (default=2)')
     parser.add_argument('--max_workers', type=int, default=4,
@@ -1493,6 +1497,8 @@ def main():
     # Analysis parameters - these are defaults that can be overridden
     # The actual parameters are set based on seismicflag in process_single_day_full()
     analysis_params = {}
+    if args.origin_vref:
+        analysis_params['origin_vref'] = args.origin_vref
     
     logger.info(f"Project folder: {project_folder}")
     logger.info(f"Seismicflag: {seismicflag} ({'seismic' if seismicflag == 1 else 'surface wave' if seismicflag in [3, 4] else 'infrasound'} detection)")

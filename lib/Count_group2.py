@@ -39,15 +39,8 @@ def Count_group2(trilat, trilon, azmth, ttsig, testlat, testlon, ntriad, Afit, m
         print(f'[WARN] Count_group2: received non-positive celermin={celermin}; forcing celermin={new_celermin} to avoid divide-by-zero')
         celermin = new_celermin
 
-    print("[DEBUG] Count_group2 called:")
-    print(f"  trilat.shape: {trilat.shape}, trilon.shape: {trilon.shape}, azmth.shape: {azmth.shape}, ttsig.shape: {ttsig.shape}")
-    print(f"  testlat.shape: {testlat.shape}, testlon.shape: {testlon.shape}, ntriad.shape: {ntriad.shape}")
-    print(f"  mincluster: {mincluster}, XA: {XA}, XB: {XB}, celermin: {celermin}, celermax: {celermax}, tinc: {tinc}")
-    print(f"  seismicflag: {seismicflag}")
-    print(f"  iii: {iii}")
-    print(f"  distgrid_subset.shape: {distgrid_subset.shape}, azgrid_subset.shape: {azgrid_subset.shape}")
-
     valid_points = 0
+    twindo_col = twindo[:, None]
     for ilat in range(nlat):
         for ilon in range(nlon):
             # Compute flattened grid index directly from (ilat, ilon) so early `continue`
@@ -58,26 +51,17 @@ def Count_group2(trilat, trilon, azmth, ttsig, testlat, testlon, ntriad, Afit, m
             kmdist = distgrid_subset[icount, :]
             az = azgrid_subset[icount, :]
             misfit = np.abs(Csetminmax(sazmth - az, -180, 180))
-            # Avoid divide-by-zero on kmdist == 0 by substituting a tiny value
-            # for the denominator so that dazmth/kmdist becomes very large and
-            # essentially allows near-zero-distance hits to pass the angular
-            # misfit requirement (equivalent to the prior behavior when kmdist
-            # produced inf). We use an epsilon rather than np.inf so comparisons
-            # remain numerically predictable.
             safe_kmdist = np.where(kmdist == 0, 1e-6, kmdist)
             jj = np.where((misfit <= (Afit + dazmth / safe_kmdist)) & (kmdist < XB))[0]
             if seismicflag in (5, 6):
-                # Flags 5 and 6 are permissive modes that skip the XA distance check
                 pass  # Skip the kmdist > XA check
             else:
                 if len(jj) == 0 or np.min(kmdist[jj]) > XA:
-                    # Disable debug: Grid point disabling due to kmdist > XA or no jj
                     onoffgrid[ilon, ilat] = 0
                     continue
             njj = len(jj)
 
             if njj < mincluster:
-                # Disable debug: Grid point disabling due to njj < mincluster
                 onoffgrid[ilon, ilat] = 0
                 continue
 
@@ -87,20 +71,17 @@ def Count_group2(trilat, trilon, azmth, ttsig, testlat, testlon, ntriad, Afit, m
             ttA = sigtimes[jj]
             tmin = -tinc + kmA / celermax
             tmax = tinc + kmA / celermin
-            ntime = np.zeros(ntwin)
-            for kk in range(ntwin):
-                t1 = twindo[kk]
-                iclx = np.where((ttA - t1 >= tmin) & (ttA - t1 <= tmax))[0]
-                if seismicflag in (5, 6):
-                    # Flags 5 and 6 are permissive modes that skip the XA distance check
-                    ntime[kk] = len(iclx)
-                else:
-                    if len(iclx) == 0 or np.min(kmA[iclx]) > XA:
-                        ntime[kk] = 0
-                    else:
-                        ntime[kk] = len(iclx)
-            lnear = np.max(ntime)
-            iwindo = np.argmax(ntime)
+            # Vectorized exact equivalent of the per-twindo loop
+            dt_mat = ttA[None, :] - twindo_col
+            in_win = (dt_mat >= tmin[None, :]) & (dt_mat <= tmax[None, :])
+            counts = in_win.sum(axis=1)
+            if seismicflag in (5, 6):
+                ntime = counts
+            else:
+                has_near = np.any(in_win & (kmA[None, :] <= XA), axis=1)
+                ntime = np.where(has_near, counts, 0)
+            lnear = int(np.max(ntime))
+            iwindo = int(np.argmax(ntime))
             if lnear < mincluster:
                 # Disable debug: Grid point disabling due to lnear < mincluster
                 onoffgrid[ilon, ilat] = 0
