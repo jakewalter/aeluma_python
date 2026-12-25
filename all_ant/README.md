@@ -29,8 +29,8 @@ python all_ant/run_all_ant.py --years 2010-2015 --workers 16 --delete-raw
 ```
 
 `run_all_ant.py` can resume: completed months are skipped. Paths are set in `allant_config.py` and can be
-overridden with environment variables. See [`GEOLAB.md`](GEOLAB.md) for setup on EarthScope GeoLab or
-another Linux machine, and `environment-geolab.yml` for the conda environment.
+overridden with environment variables. See [`GEOLAB.md`](GEOLAB.md) and the notebook `geolab_run.ipynb` for EarthScope GeoLab, or
+`environment-geolab.yml` for a conda environment on another machine.
 
 | Path | Role |
 |---|---|

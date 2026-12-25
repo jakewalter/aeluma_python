@@ -68,6 +68,7 @@ class Runner:
         self.args = args
         self.env = dict(os.environ, ALLANT_DATA_ROOT=args.data_root, PYTHONUNBUFFERED="1")
         self.failed = []
+        self.n_worked = 0
 
     def run(self, step, tag, cmd, year):
         log_dir = os.path.join(C.RESULTS_DIR, "logs", str(year))
@@ -134,12 +135,35 @@ def refresh_earthscope_token(dry):
           flush=True)
 
 
+def legacy_month(ym):
+    """January 2016 of the original benchmark lives in results/ (not reprocessed) when present."""
+    return ym == "201601" and os.path.exists(os.path.join(C.RESULTS_DIR, "verified_catalog_201601.csv")) \
+        and not os.path.isdir(os.path.join(C.MONTHLY_DIR, ym))
+
+
+def month_complete(year, ym, steps):
+    if legacy_month(ym):
+        return True
+    return ("pipeline" not in steps or month_done(ym)) and ("features" not in steps or features_done(year, ym))
+
+
 def do_month(year, m, steps):
+    """Run the month's steps; returns True if any real work was done (for --max-months)."""
     a = R.args
     ym = f"{year}{m:02d}"
-    if year == 2016 and m == 1:
-        print(f"--- {ym}: January 2016 is the legacy benchmark month (results/); skipped", flush=True)
-        return
+    if legacy_month(ym):
+        print(f"--- {ym}: legacy benchmark month (results/verified_catalog_201601.csv); skipped", flush=True)
+        return False
+    if a.max_months is not None and R.n_worked >= a.max_months and not month_complete(year, ym, steps):
+        print(f"--- {ym}: pending (--max-months {a.max_months} reached; rerun to continue)", flush=True)
+        return False
+    worked = False
+    # Cloud servers lose /tmp on restart: a month whose pipeline finished but whose features did not, and whose
+    # raw data is gone, is redone from the download (features need the waveforms).
+    if ("features" in steps and "pipeline" in steps and not a.dry_run and month_done(ym)
+            and not features_done(year, ym) and not raw_present(a.data_root, ym)):
+        print(f"--- [{ym}] pipeline done but features missing and raw data gone: redoing the month", flush=True)
+        os.remove(os.path.join(C.MONTHLY_DIR, ym, ".month_verified_complete"))
     if "pipeline" in steps:
         if month_done(ym) and not a.force:
             print(f"--- [pipeline {ym}] already complete", flush=True)
@@ -149,31 +173,34 @@ def do_month(year, m, steps):
                    "--data-root", a.data_root, "--workers", str(a.workers), "--alt-origins"]
             if a.include_ingv:
                 cmd.append("--include-ingv")
+            worked = True
             if not R.run("pipeline", ym, cmd, year):
-                return
+                return worked
     if "features" in steps:
         if features_done(year, ym) and not a.force:
             print(f"--- [features {ym}] already done", flush=True)
         elif not a.dry_run and not month_done(ym):
             print(f"--- [features {ym}] pipeline not complete: skipped", flush=True)
-            return
+            return worked
         elif not a.dry_run and not raw_present(a.data_root, ym):
             print(f"!!! [features {ym}] raw waveforms are gone ({a.data_root}/{ym}); features need them. "
                   "Rerun the pipeline step with --force to re-download.", flush=True)
             R.failed.append(f"features {ym} (no raw data)")
-            return
+            return worked
         else:
             cmd = [sys.executable, script("20_hf_event_features.py"), "--year", str(year), "--months", str(m),
                    "--monthly", "--n-noise", str(NOISE_PER_MONTH), "--workers", str(a.workers)]
             if a.force:
                 cmd.append("--overwrite")
+            worked = True
             if not R.run("features", ym, cmd, year):
-                return
+                return worked
     if "cleanup" in steps and a.delete_raw:
         if a.dry_run or (month_done(ym) and features_done(year, ym)):
             delete_raw(a.data_root, ym, a.dry_run)
         else:
             print(f"--- [cleanup {ym}] kept raw data: pipeline/features not both complete", flush=True)
+    return worked
 
 
 # ---------------------------------------------------------------------------------------------- years
@@ -245,6 +272,28 @@ def do_year(year, steps):
             export_catalog(year)
 
 
+def print_status(years, months, data_root):
+    print(f"results: {C.RESULTS_DIR}\n")
+    print("month   pipeline features raw-data   HF   LP")
+    for y in years:
+        for m in months:
+            ym = f"{y}{m:02d}"
+            if legacy_month(ym):
+                print(f"{ym}  legacy")
+                continue
+            n_hf = n_lp = ""
+            v = os.path.join(C.MONTHLY_DIR, ym, f"verified_catalog_{ym}.csv")
+            if month_done(ym) and os.path.getsize(v) > 5:
+                import pandas as pd
+                c = pd.read_csv(v)
+                n_hf = int((c.category == "Regional_Antarctic_HF").sum())
+                n_lp = len(c) - n_hf
+            print(f"{ym}  {'done' if month_done(ym) else '-':8s} {'done' if features_done(y, ym) else '-':8s} "
+                  f"{'yes' if raw_present(data_root, ym) else '-':8s} {n_hf!s:>4} {n_lp!s:>4}")
+        f = os.path.join(C.RESULTS_DIR, "final", f"all_ant_catalog_{y}.csv")
+        print(f"{y} export: {'yes' if os.path.exists(f) else 'not yet'}\n")
+
+
 def preflight(args):
     print(f"repo         {C.REPO_ROOT}\ndata root    {args.data_root}\nresults      {C.RESULTS_DIR}\n"
           f"figures      {C.FIG_DIR}\nPena catalog {C.PENA_CSV} ({'found' if C.have_pena() else 'missing: skipped steps'})")
@@ -281,11 +330,17 @@ def main():
     ap.add_argument("--delete-raw", action="store_true",
                     help="delete each month's miniSEED once its pipeline + features are done")
     ap.add_argument("--force", action="store_true", help="redo month steps even if their outputs exist")
+    ap.add_argument("--max-months", type=int, default=None,
+                    help="process at most this many pending months, then stop (bounded runs on cloud servers)")
+    ap.add_argument("--status", action="store_true", help="show which months are done and exit")
     ap.add_argument("--dry-run", action="store_true", help="print the commands only")
     ap.add_argument("--quiet", action="store_true", help="log subprocess output to files only")
     args = ap.parse_args()
     args.data_root = os.path.abspath(os.path.expanduser(args.data_root))
     R = Runner(args)
+    if args.status:
+        print_status(parse_years(args.years), args.months, args.data_root)
+        return
     if not preflight(args) and not args.dry_run:
         sys.exit("preflight failed")
     years = parse_years(args.years)
@@ -295,9 +350,13 @@ def main():
         msteps = [s for s in args.steps if s in MONTH_STEPS]
         if msteps:
             for m in args.months:
-                do_month(y, m, msteps)
+                if do_month(y, m, msteps):
+                    R.n_worked += 1
         ysteps = [s for s in args.steps if s in YEAR_STEPS]
-        if ysteps:
+        pending = [m for m in args.months if msteps and not month_complete(y, f"{y}{m:02d}", msteps)]
+        if ysteps and pending and not args.dry_run:
+            print(f"--- [{y}] year-level steps deferred: months {pending} not complete yet", flush=True)
+        elif ysteps:
             do_year(y, ysteps)
     print(f"\nDone {years} in {(time.time() - t0) / 3600:.2f} h.", flush=True)
     if R.failed:

@@ -1,93 +1,55 @@
-# Running the all_ant catalog on EarthScope GeoLab (or any Linux box)
+# Running the all_ant catalog on EarthScope GeoLab
 
-One command, `all_ant/run_all_ant.py`, runs the whole workflow for a range of years. It can resume: if it is
-interrupted, rerun the same command and it carries on from the last month that finished.
+GeoLab is EarthScope's JupyterHub in AWS. Everything runs from one notebook,
+[`all_ant/geolab_run.ipynb`](geolab_run.ipynb).
 
-## 1. Set up (once per instance)
+## What GeoLab imposes, and how the notebook handles it
 
-In a GeoLab terminal:
+| GeoLab | Consequence |
+|---|---|
+| Only `/home/jovyan` persists, with a 50 GB cap | Code, results and figures go in `~` (about 100 MB per year). Raw waveforms (about 4.7 GB per month) go to `/tmp` and are deleted after each month. |
+| `/tmp` is wiped when the server stops | A month that was cut off restarts from its download next session. Finished months are never redone. |
+| The server stops after 60 minutes of inactivity | Each run handles `MONTHS_PER_SESSION` months (about an hour each). Come back to the tab about once an hour during a run, then rerun the run cell to continue. |
+| Compute is metered against a 30-day quota (server size × hours) | Stop the server when you're done (File → Hub Control Panel). |
 
-```bash
-cd ~
-git clone -b all-ant-workflow https://github.com/jakewalter/aeluma_python.git
-git clone https://github.com/jakewalter/beam.git          # found automatically as ../beam
-mamba env create -f aeluma_python/all_ant/environment-geolab.yml
-conda activate allant
-es login                                                   # EarthScope token -> ~/.earthscope/
-```
+## First time
 
-Optional: the Pena Castro et al. catalog (`Antarctic_cat.csv`, 2000-2020). It is not in git; upload it to
-`aeluma_python/all_ant/Antarctic_cat.csv` or set `ALLANT_PENA_CSV`. Without it, the Pena comparison and
-overlap steps are skipped, and the true-positive rates in the confidence table are blank. The noise-window
-false-positive rates are still computed.
+1. Log in to GeoLab and start a server. Start with at least 16 GB of RAM if your account offers it. Larger
+   servers can be requested from EarthScope.
+2. Get the notebook. In a notebook cell (or a terminal), run
+   `!git clone -b all-ant-workflow https://github.com/jakewalter/aeluma_python.git ~/aeluma_python`,
+   then open `~/aeluma_python/all_ant/geolab_run.ipynb` in the file browser. Or download `geolab_run.ipynb`
+   from GitHub and upload it with the file browser's upload button.
+3. Optional: upload the Pena Castro et al. catalog (`Antarctic_cat.csv`) to `~/allant/`. Without it, the
+   comparison steps are skipped.
 
-## 2. Choose where data goes
+## Each session
 
-Raw waveforms take about 4.7 GB per month. Put them on the largest volume:
+Run the notebook top to bottom:
 
-```bash
-export ALLANT_DATA_ROOT=/path/with/space/all_ant_data      # default: all_ant/data/raw
-```
+1. **Settings.** Set the years, the months, and `MONTHS_PER_SESSION`.
+2. **Code and packages.** Pulls the latest code and installs anything missing into `~/.local`.
+3. **Server check.** Shows CPUs, RAM, free space in `/tmp`, and how much of the 50 GB in home is used.
+4. **EarthScope login.** Only needed the first time. It runs `es login` (open the link it prints) or
+   refreshes a saved token.
+5. **Status.** A table of the months that are done.
+6. **Run.** Processes the next months. After a year's last month, it also builds the confidence tiers,
+   clusters, figures and `results/final/all_ant_catalog_YYYY.csv`.
+7. Optional: reruns only the year-level analysis.
+8. **Package results.** Writes `~/allant_results_<date>.tgz`. Right-click it in the file browser and choose
+   Download.
 
-With `--delete-raw`, each month's miniSEED files are removed once its pipeline and feature steps are done.
-About 60 MB of Stage-1 text output stays for each month. A year then needs about 5 GB on top of the one
-month in progress. Without `--delete-raw` a year needs about 60 GB.
+Logs for every step are in `~/allant/results/logs/YYYY/`. Home folders that are inactive for six months
+are cleared, so download the archive.
 
-Other overrides (all optional): `ALLANT_RESULTS`, `ALLANT_FIGURES`, `BEAM_DIR`, `EARTHSCOPE_TOKEN`
-(see `all_ant/allant_config.py`).
+## Without the notebook
 
-## 3. Run
-
-```bash
-cd ~/aeluma_python
-python all_ant/run_all_ant.py --years 2015 --months 2 --dry-run          # print the plan
-nohup python all_ant/run_all_ant.py --years 2010-2015 --workers 16 --delete-raw --quiet \
-      > run_2010_2015.log 2>&1 &
-tail -f run_2010_2015.log
-```
-
-Each month goes through these steps:
-
-| Step | What it does | Output |
-|---|---|---|
-| pipeline | download, AELUMA Stage 1, fixed-velocity re-refinement, Stage B back-projection, LP, stack, templates | `results/monthly/YYYYMM/verified_catalog_YYYYMM.csv` |
-| features | waveform audit and spectral features for every HF event and about 25 noise windows | `results/hf_features/YYYY/parts/` |
-| cleanup | only with `--delete-raw`: remove that month's miniSEED files | |
-
-After the months of a year:
-
-| Step | What it does | Output |
-|---|---|---|
-| pena | match against Pena Castro et al. (if present, 2000-2020) | `results/pena_compare/YYYY_prod/` |
-| confidence | confirmed/probable/weak tiers, TPR/FPR, feature clusters | `results/hf_features/YYYY/`, fig14, fig15 |
-| overlap | Pena overlap accounting | `results/pena_compare/overlap_YYYY/`, fig16 |
-| figures | full-year HF + LP figure | `figures/fig11_YYYY_hf_lp_catalog.*` |
-| export | final catalog with tier, provenance and cluster for each HF event | `results/final/all_ant_catalog_YYYY.csv` |
-
-Use `--steps` to run a subset, for example `--steps confidence overlap figures export` to redo only the
-year-level analysis. `--force` redoes month steps whose outputs already exist. Logs are in
-`results/logs/YYYY/<step>_<YYYYMM>.log`.
-
-## 4. Sizing and time
-
-On the lab workstation, with 12 workers and data already downloaded, one month took 25-70 minutes for the
-pipeline plus about 5 minutes for features. Downloads add time that depends on the data centers. Expect
-roughly 8-15 hours per year on 16 cores.
-
-## 5. Bring results home
-
-`results/` (about 100 MB per year without raw data) and `figures/` hold everything:
+On any Linux machine, the notebook calls the same script:
 
 ```bash
-tar czf allant_results_2010_2015.tgz -C ~/aeluma_python/all_ant results figures
+python all_ant/run_all_ant.py --years 2015 --status
+python all_ant/run_all_ant.py --years 2010-2012 --workers 16 --delete-raw [--max-months N]
 ```
 
-Then download the archive from the JupyterLab file browser.
-
-## Notes
-
-- EarthScope access tokens expire. If the `es` CLI is installed, the master script runs `es user get-access-token` (which refreshes the stored token)
-  before each month's download.
-- GeoLab runs in AWS us-east-2, where EarthScope's S3 archive can also be read directly. The pipeline
-  still uses FDSN web services. Reading miniSEED straight from S3 could speed up the download step later.
-- January 2016 is handled by a separate legacy benchmark run and is skipped by the master script.
+The conda environment is in `environment-geolab.yml`. Paths are set by environment variables (see
+`allant_config.py`).
